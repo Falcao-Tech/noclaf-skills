@@ -1,7 +1,7 @@
 ---
 id: 15
 name: review-changes
-description: Review de qualidade/limpeza do diff que vai ser commitado — higiene de comentários (destaque), além de duplicação, abstração, formatação e qualidade geral. Análise read-only via subagente; propõe correções, é consultiva (nunca bloqueia). Use antes de commitar/shipar, quando pedirem pra "revisar/limpar minhas mudanças" ou "checar excesso de comentário", ou quando invocada pelo /ship. NÃO é caça-bug — isso é o /code-review.
+description: Review de qualidade/limpeza do diff que vai ser commitado — higiene de comentários (destaque), além de duplicação, abstração, formatação e qualidade geral. Análise read-only via subagente; propõe correções, é consultiva (nunca bloqueia). Use antes de commitar/shipar, quando pedirem pra "revisar/limpar minhas mudanças" ou "checar excesso de comentário", ou quando invocada pelo /deliver. NÃO é caça-bug — isso é o /code-review.
 effort: medium
 allowed-tools: Bash, Read, Grep, Glob, Edit, Agent
 ---
@@ -62,5 +62,5 @@ Convenção do projeto: **código se escreve em inglês** — nomes de variávei
 ## Regras
 - **Só qualidade** — não reporte bugs de correção/segurança aqui; se achar um de verdade, mencione em uma linha e aponte pro `/code-review`, não corrija.
 - **Combine com o código ao redor** — as convenções dele ganham de ideais genéricos.
-- **Consultivo** — proponha; aplique só o aprovado; nunca bloqueie o ship.
+- **Consultivo** — proponha; aplique só o aprovado; nunca bloqueie a entrega.
 - Fique dentro do diff — não faça gold-plating nem alargue o escopo.

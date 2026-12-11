@@ -107,7 +107,7 @@ der e registre o que faltou.
 - **Local (registro)** → escreva `docs/tickets/<stem-da-spec | slug>.md` (crie a pasta se
   faltar), todos os tickets em ordem de dependência, cada um com "Bloqueado por" **e os
   identificadores criados** (`task_id` do NOS, `#N` do GitHub) — é o que o `/implement` e o
-  `/ship` leem depois pra referenciar e fechar. Havendo épicos, cada ticket leva também a linha
+  `/deliver` leem depois pra referenciar e fechar. Havendo épicos, cada ticket leva também a linha
   **`**Épico:**`** (ver TICKET-PATTERNS) e os tickets saem **agrupados por épico**, épicos em
   ordem de dependência — é assim que o `/build` monta um PR por épico.
 

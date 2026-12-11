@@ -25,7 +25,9 @@ mínima** que atende aos critérios — sem escopo extra.
 ## Ao implementar
 
 - **Siga as rules e os patterns** do repo — não introduza libs/estilos fora do harness.
-- Respeite os limites mecânicos (arquivo <300, função <30, comentário ≤1 linha) — os hooks travam.
+- Comentário só o *porquê* não óbvio, no máximo 1 linha — o hook trava bloco em prosa. Arquivo <300 e
+  função <30 são guia: quebre por responsabilidade quando fizer sentido, sem forçar.
+- Branch, commit e PR seguem o padrão do `/implement` e do `/deliver` — o hook `guard-git` barra o resto.
 - Adicione/ajuste **testes** se o projeto tiver, cobrindo o que você mudou.
 - Cada cenário **`[auto]`** do **Roteiro de QA** do ticket vira prova automatizada — um teste
   (ou comando reproduzível, se a stack não tem teste) que exercita a superfície do cenário.
@@ -34,6 +36,6 @@ mínima** que atende aos critérios — sem escopo extra.
 
 ## Ao terminar
 
-- Deixe o trabalho **staged** — **nunca commita** (quem fecha é o `/ship` no loop).
+- Deixe o trabalho **staged** — **nunca commita** (quem fecha é o `/deliver` no loop).
 - Devolva um resumo curto: o que mudou (por arquivo/área), estado de lint/build/testes, a
   **evidência por cenário `[auto]`** (`QA2 → <teste>`), e o que o reviewer deve olhar com atenção.

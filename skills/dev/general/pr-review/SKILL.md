@@ -30,9 +30,9 @@ desempenho adaptados de [everything-claude-code](https://github.com/worldflowai/
 
 ## 2. Guards mecânicos (sem julgamento)
 
-Conte no conjunto alterado: arquivo ≤ 300 linhas, função ≤ 30 linhas, comentário novo ≤ 3 linhas.
-Rode os gates do repositório que existirem (lint, typecheck, testes). Violação ou gate vermelho é
-achado **ALTO**.
+Conte no conjunto alterado: comentário novo ≤ 3 linhas. Rode os gates do repositório que existirem
+(lint, typecheck, testes). Violação ou gate vermelho é achado **ALTO**. Tamanho (arquivo ≤ 300,
+função ≤ 30) é guia: só aponte, como achado **BAIXO**, o que passa muito do limite.
 
 ## 3. Revise por categoria
 

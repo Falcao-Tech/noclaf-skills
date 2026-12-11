@@ -116,4 +116,4 @@ definitivo. Imprima o que produziu.
 
 ---
 
-**Relacionados:** `/implement` · `/ship` · skills `to-doc` · `to-tickets`
+**Relacionados:** `/implement` · `/deliver` · skills `to-doc` · `to-tickets`

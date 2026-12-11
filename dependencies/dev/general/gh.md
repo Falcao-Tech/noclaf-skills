@@ -42,4 +42,4 @@ Depois autentique: `gh auth login` → GitHub.com → siga o fluxo. Confirme com
 - `to-doc` (spec) — publica a spec como issue (type + assignee + label padrão) quando complexa e confirmada.
 - `to-tickets` (skill) — publica os tickets como issues + sub-issues no DAG de bloqueio.
 - `/implement` — `gh issue develop` linka a branch do worktree à issue do ticket.
-- `/ship` — abre o PR (assignee + label padrão) e fecha a issue entregue.
+- `/deliver` — abre o PR (assignee + label padrão) e fecha a issue entregue.
