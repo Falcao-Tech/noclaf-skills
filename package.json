@@ -4,7 +4,8 @@
   "description": "Vault de conhecimento do noclaf — skills, commands, agents e dependências consumidos pelo @noclaf/cli.",
   "type": "module",
   "scripts": {
-    "ids": "node scripts/assign-ids.mjs"
+    "ids": "node scripts/assign-ids.mjs",
+    "test": "python3 -m unittest discover -s hooks/tests -q"
   },
   "files": [
     "commands",

@@ -286,22 +286,8 @@ Para cada item aprovado, em ordem:
    exportados se outros módulos os importam — se você precisar renomear, atualize
    todo importador.
 
-3. **Rode os checks do projeto** — mesmo bloco do `/implement §4` (descobre e roda os
-   scripts reais; não invente):
-   ```bash
-   set -uo pipefail
-   fail=0; step(){ echo "▶ $*"; "$@" || fail=1; }
-   if [ -f package.json ]; then
-     pm=npm; [ -f yarn.lock ] && pm=yarn; [ -f pnpm-lock.yaml ] && pm=pnpm
-     for k in $(node -e "const x=require('./package.json').scripts||{};for(const k of Object.keys(x))if(/^(lint|type-?check|build|test)$/.test(k))console.log(k)"); do step $pm run "$k"; done
-   elif [ -f pyproject.toml ] || [ -f setup.cfg ]; then
-     command -v ruff >/dev/null && step ruff check .; command -v mypy >/dev/null && step mypy .; step pytest -q
-   elif [ -f Cargo.toml ]; then
-     step cargo clippy -q; step cargo build -q; step cargo test -q
-   fi
-   [ "$fail" = 0 ] && echo "✅ verde" || echo "❌ vermelho — pare e reporte"
-   ```
-   Nada definido → pule.
+3. **Rode os checks do projeto** — `noclaf verify --changed` (descobre e roda o gate real do
+   repo; não invente comandos). Vermelho → pare e reporte com o `tail` do passo que falhou.
 
 4. **Reporte**, por item: arquivos alterados, call sites reescritos, checks
    rodados + resultado, qualquer coisa que o usuário deva conferir manualmente

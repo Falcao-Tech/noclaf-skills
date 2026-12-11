@@ -1,6 +1,6 @@
 ---
 id: 1
-description: Motor único de execução — implementa uma spec READY (docs/specs/), corrige um bug (docs/bugs/) ou entrega um conjunto de tickets, com o mesmo pipeline: detecção do tipo, gate de status + clarificação, worktree isolado, build conforme as convenções do repo, lint + build + testes verdes, promoção de ADR, e STAGE (nunca commit).
+description: Motor único de execução — implementa uma spec READY (docs/specs/), corrige um bug (docs/bugs/) ou entrega um conjunto de tickets, com o mesmo pipeline: detecção do tipo, gate de status + clarificação, `noclaf start` (worktree no padrão), build conforme as convenções do repo, `noclaf verify` verde, promoção de ADR, e STAGE (nunca commit).
 argument-hint: <id/caminho/título de spec ou bug | descrição dos tickets>
 allowed-tools: Bash, Read, Write, Edit, Grep, Glob, Agent
 model: sonnet
@@ -47,111 +47,29 @@ nota do bug / reafirmação pros tickets) e limpe. `status: ready` **não** disp
 O que *você* consegue resolver diagnosticando (passo 3, bug) — diagnostique, não trave;
 mas nunca adivinhe o que o usuário quis dizer.
 
-## 2. Isole o trabalho num git worktree próprio
+## 2. Abra o trabalho — `noclaf start`
 
-Isto é **determinístico** — não explore com `ls`/`git branch`/`git worktree list`. Calcule
-`stem` e `branch` (operação de string, a partir do passo 0) e rode **o bloco abaixo de uma
-vez só**: ele acha a raiz e a default branch, cria-ou-reutiliza o worktree e instala deps.
-
-**Padrão de branch da empresa (obrigatório):** `<tipo>/<referência>-<descrição>` — ex.:
-`feature/GSG-600-report-profile`. Nenhuma branch nasce fora dele.
-
-- `tipo`: SPEC/TICKETS → `feature` (coisa nova). BUG → `bugfix`; `hotfix` só quando a nota do
-  bug diz `kind: hotfix` (bug pesado em produção). Na dúvida entre os dois, pergunte.
-- `referência`: a **chave da tarefa** no formato `[A-Z][A-Z0-9]*-[0-9]+` (`GSG-600`, `NOS-151`) —
-  do ticket (TICKETS), do `issue:` da spec ou da nota do bug. Número de issue do GitHub (`#N`)
-  **não** serve. Sem chave → **PARE e pergunte** a chave da tarefa; nunca invente nem omita.
-- `descrição`: resumo em kebab-case, minúsculo, sem acento, 2–5 palavras (`report-profile`).
-- `stem` = `<referência>-<descrição>`; `branch` = `<tipo>/<stem>`. O tipo dirige a inferência de
-  commit do `/deliver`; a referência deixa a chave **extraível por regex** da branch.
+Branch, worktree, dependências, `.env*`, mapa do repo, IDE e link da issue são **um comando**.
+Não explore com `ls`/`git branch`/`git worktree list` e não monte nada à mão:
 
 ```bash
-set -euo pipefail
-stem="__STEM__"; branch="__BRANCH__"                 # calculados acima; não use ls pra "achar" nada
-[[ "$branch" =~ ^(feature|bugfix|hotfix)/[A-Z][A-Z0-9]*-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*$ ]] \
-  || { echo "PARE: '$branch' fora do padrão <feature|bugfix|hotfix>/<CHAVE-123>-<descricao>"; exit 1; }
-root=$(git rev-parse --show-toplevel); repo=$(basename "$root")
-def=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@^origin/@@')
-def=${def:-$(git remote show origin 2>/dev/null | sed -n 's/.*HEAD branch: //p')}; def=${def:-main}
-wt="$(dirname "$root")/${repo}.worktrees/${stem}"
-if git show-ref --verify --quiet "refs/heads/${branch}"; then
-  git worktree add "$wt" "$branch" 2>/dev/null || true   # branch já existe → reutiliza (ou já em checkout)
-else
-  git worktree add "$wt" -b "$branch" "$def"             # nova → cria a partir da default
-fi
-cd "$wt"
-if   [ -f package-lock.json ]; then npm ci --silent
-elif [ -f pnpm-lock.yaml ];    then pnpm i --silent
-elif [ -f yarn.lock ];         then yarn --silent
-elif [ -f poetry.lock ];       then poetry install -q
-elif [ -f Cargo.toml ];        then cargo fetch -q
-fi
-# Repo-map: índice `arquivo → símbolos` que os agentes grepam pra localizar código sem abrir
-# arquivo. É gerado (nunca versionado), então todo worktree precisa do seu. Best-effort.
-noclaf map >/dev/null 2>&1 || true
-# IDE: registra/abre o worktree no editor escolhido (campo `ide` do noclaf.json de origem).
-# Best-effort — `{ …; } || true` neutraliza o `set -e`, NUNCA derruba o implement. Imprime
-# diagnóstico (ide detectado + se o binário foi achado) pra não falhar em silêncio.
-ide_msg="pulado"
-{
-  # Parse via node: o `ide` vive no noclaf.user.json (do dev); cai pro noclaf.json (legado).
-  ide=$(node -e "const f=require('fs'),d=process.argv[1];const r=p=>{try{return JSON.parse(f.readFileSync(d+'/'+p,'utf8'))}catch(e){return {}}};process.stdout.write(String(r('noclaf.user.json').ide||r('noclaf.json').ide||''))" "$root" 2>/dev/null)
-  if [ "$ide" = "vscode" ]; then
-    # `code` pode não estar no PATH do shell não-interativo do agente — procura no bundle.
-    code_bin="$(command -v code 2>/dev/null)"
-    [ -z "$code_bin" ] && [ -x "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" ] && code_bin="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
-    if [ -n "$code_bin" ]; then
-      "$code_bin" --add "$wt" && ide_msg="worktree adicionado ao VS Code (Source Control)"
-    else
-      ide_msg="ide=vscode mas o comando \`code\` não foi encontrado — instale-o (VS Code → 'Shell Command: Install code command in PATH')"
-    fi
-  elif [ "$ide" = "xcode" ]; then
-    if command -v xed >/dev/null 2>&1; then
-      ws=$(find "$wt" -maxdepth 2 \( -name '*.xcworkspace' -o -name '*.xcodeproj' \) -print -quit)
-      [ -n "$ws" ] && xed "$ws" && ide_msg="worktree aberto no Xcode"
-    else
-      ide_msg="ide=xcode mas \`xed\` não foi encontrado"
-    fi
-  else
-    ide_msg="sem ide no noclaf.user.json (rode \`noclaf init\`/\`sync\` pra escolher)"
-  fi
-} 2>&1 || true
-echo "worktree=$wt  branch=$branch  ide=${ide:-none}"
-echo "ide: $ide_msg"
+noclaf start <CHAVE> <descrição em 2-5 palavras> [--type bugfix|hotfix] [--issue <N>] [--base <branch>]
 ```
 
-Regra: **nunca** reutilize uma branch não relacionada em que você por acaso está — o bloco
-sempre parte da default quando a branch não existe. Faça **todo o resto dentro de `$wt`**. Depois do bloco:
+- **Chave** (`[A-Z][A-Z0-9]*-[0-9]+`, ex.: `NOS-151`): do ticket, do `issue:` da spec ou da nota do
+  bug. `#N` do GitHub **não** serve. Sem chave → **PARE e pergunte**; nunca invente.
+- **Tipo:** SPEC/TICKETS → `feature` (padrão). BUG → `--type bugfix`; `hotfix` só com `kind: hotfix`
+  na nota. Na dúvida, pergunte.
+- **`--issue N`** quando houver issue do GitHub: preenche o *Development* dela.
 
-- **Linke a branch à issue (GitHub, se houver `#N`):** preenche a seção *Development* da issue —
-  é o que faz o GitHub mostrar branch e PR no ticket. Best-effort, **nunca** derruba o implement:
+`unknown command 'start'` → a CLI está velha: `npm install -g @noclaf/cli` e repita (nunca
+monte o worktree à mão). Ele devolve JSON com `worktree`, `branch`, `install` e `ide`; branch que já existe é reaproveitada
+(`reused: true`). **Faça todo o resto dentro de `worktree`.** Instalação com `falhou:` → resolva
+antes de codar. Depois:
 
-  ```bash
-  issue="__ISSUE__"; branch="__BRANCH__"   # issue: nº em docs/tickets/<stem>.md ou `issue:` da spec
-  def=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed 's@^origin/@@'); def=${def:-main}
-  if [ -n "$issue" ] && gh issue develop "$issue" --name "$branch" --base "$def" >/dev/null 2>&1; then
-    echo "development: #$issue → $branch"
-  else
-    echo "development: pulado (sem issue vinculada, sem gh, ou branch remota já linkada)"
-  fi
-  ```
-
-  Ele cria a branch no remote **no tip atual de `$def` no servidor** — que pode ter andado
-  depois que o worktree saiu do `$def` local. Quando isso acontece, o `git push -u` do `/deliver`
-  é rejeitado por *non-fast-forward*: `git fetch origin "$branch" && git rebase "origin/$branch"`
-  e repita o push. Branch remota já existente / `gh` ausente → falha calado, siga.
-- **Traga a nota pra dentro (SPEC/BUG):** copie `docs/specs|bugs/<file>.md` pro worktree e
-  **delete a original** da working tree de origem se ainda não estava commitada; se já
-  estava, sinalize no handoff. (TICKETS: sem doc a mover.)
-- Copie a config local não versionada que o build precisa (`.env*` etc.).
-- **SPEC:** vire `ready → in-progress` e crie um pequeno **arquivo de progresso** (checklist
-  espelhando as Tarefas), conforme convenção do repo.
-
-> **IDE.** O bloco acima já **registra o worktree no editor** conforme o `ide` do
-> `noclaf.user.json` (pref por-máquina; cai pro `noclaf.json` legado): `vscode` → `code --add`
-> (aparece no Source Control da janela ativa); `xcode` → `xed` no `.xcworkspace`/`.xcodeproj`
-> (janela própria). É best-effort e nunca falha o implement. A saída `ide=…` do bloco confirma
-> o que foi detectado — se vier `ide=none`, rode `noclaf init`/`sync` pra escolher.
+- **SPEC/BUG:** copie `docs/specs|bugs/<file>.md` pro worktree e **delete a original** da working
+  tree de origem se ainda não estava commitada; se estava, avise no handoff.
+- **SPEC:** vire `ready → in-progress` e crie um pequeno **arquivo de progresso** espelhando as Tarefas.
 
 ## 3. Implemente
 
@@ -173,36 +91,25 @@ sempre parte da default quando a branch não existe. Faça **todo o resto dentro
   identificadores, migrations, onde vai schema/util, estilo de comentário). Construa
   exatamente o pedido, **sem gold-plating**. **Comente com parcimônia** — só o *porquê* não
   óbvio, nunca o *o quê*. Onde houver seams pré-combinados, use **TDD** (teste que falha
-  primeiro). Rode **type-check + arquivos de teste isolados com frequência** durante o
-  trabalho — não deixe tudo pro fim.
+  primeiro). Durante o trabalho, `noclaf verify --changed` — não deixe tudo pro fim.
 
-## 4. Verifique — lint + build + testes verdes
+## 4. Verifique — `noclaf verify`
 
-Rode **lint + build/type-check + testes** e deixe **verde** antes de finalizar. Não invente
-comandos — rode **este bloco de uma vez** (descobre os scripts do manifesto e roda os
-convencionais; imprime a lista pra você rodar os de nome fora do padrão):
+O gate é **um comando**. Ele descobre lint/typecheck/build/testes do repo, usa a versão de Node
+dele (inclusive a do CI, via mise), roda num ambiente Python compartilhado e grava um **carimbo**:
+o mesmo código já verde não roda de novo.
 
 ```bash
-set -uo pipefail
-# Carimbo: o mesmo estado (HEAD + diff + não rastreados) já verde não roda a suíte de novo.
-stamp="$(git rev-parse --git-dir)/noclaf-verify"
-key=$( { git rev-parse HEAD; git diff HEAD; git ls-files -o --exclude-standard -z | xargs -0 shasum 2>/dev/null; } | shasum | cut -c1-40)
-[ "$(cat "$stamp" 2>/dev/null)" = "$key" ] && { echo "✅ verde (carimbo $key: nada mudou desde o último gate)"; exit 0; }
-fail=0; step(){ echo "▶ $*"; "$@" || fail=1; }
-if [ -f package.json ]; then
-  pm=npm; [ -f yarn.lock ] && pm=yarn; [ -f pnpm-lock.yaml ] && pm=pnpm
-  echo "scripts:"; node -e "for(const s of Object.keys(require('./package.json').scripts||{}))console.log(' - '+s)"
-  for k in $(node -e "const x=require('./package.json').scripts||{};for(const k of Object.keys(x))if(/^(lint|type-?check|build|test)$/.test(k))console.log(k)"); do step $pm run "$k"; done
-elif [ -f pyproject.toml ] || [ -f setup.cfg ]; then
-  command -v ruff >/dev/null && step ruff check .; command -v mypy >/dev/null && step mypy .; step pytest -q
-elif [ -f Cargo.toml ]; then
-  step cargo clippy -q; step cargo build -q; step cargo test -q
-fi
-[ "$fail" = 0 ] && echo "$key" > "$stamp" && echo "✅ verde" || { echo "❌ vermelho — conserte antes de finalizar"; exit 1; }
+noclaf verify --changed   # durante o trabalho: lint e testes só do que mudou (build inteiro)
+noclaf verify             # antes do handoff: o gate inteiro — é ele que o /deliver exige
 ```
 
-Se nenhum script padrão casou mas a lista impressa tem equivalentes (`check`, `ci`, `test:unit`…),
-rode-os — **não invente**. Conserte o que você quebrou; vermelho bloqueia a finalização.
+- Vermelho → leia o `tail` do passo que falhou (o log inteiro está em `log`) e conserte. **Não**
+  rode a suíte de novo "por garantia" nem passo a passo à mão: o `verify` já fez.
+- Repo que precisa de ambiente próprio (chave de teste, banco SQLite…) declara no `noclaf.json`:
+  `"verify": { "env": { … }, "steps": [{ "name", "run", "changed" }] }`. Repo cuja suíte inteira
+  é lenta demais para rodar por PR (fica no CI) declara `"deliver": "changed"`: aí o `/deliver`
+  aceita o verde do `--changed`. Sem config, não invente comando — avise o usuário.
 
 - **SPEC** — **rastreabilidade:** cada **Critério de aceitação** mapeia pra uma **Tarefa**
   marcada (refs `(T…)`); sinalize Tarefa sem critério e critério sem Tarefa. Marque só os
@@ -232,9 +139,8 @@ Trate os achados: conserte o que for seu antes de entregar.
   pra lá).
 - **TICKETS** — capture qualquer decisão duradoura como ADR se for transversal.
 
-**Todos — entrega:** **`git add` (STAGE) mas NÃO commit** — o usuário commita. Diga a ele
-**onde fica o worktree**; o **`/deliver`** remove o worktree depois de dar push + abrir o PR
-(o trabalho já está seguro na branch) — não remova você aqui, nada foi commitado ainda.
+**Todos — entrega:** `noclaf verify` verde e **`git add` (STAGE) mas NÃO commit** — o
+**`/deliver`** commita, publica e remove o worktree. Diga ao usuário **onde fica o worktree**.
 Handoff enxuto: branch + path do worktree, o que mudou (por área), lint/build/testes
 rodados + resultado, o que ainda precisa do usuário.
 
@@ -245,4 +151,4 @@ errada é spec pra corrigir com o usuário, não pra contornar em silêncio.
 **Nunca:** implementar spec `draft`/não resolvida ou bug `fixed` sem confirmar; `git
 commit`; entregar workaround com o root cause alcançável; renomear identificadores
 existentes voltados a dados/usuário pra satisfazer regra de código novo; marcar
-done/fixed/critério sem verificar com lint + build verdes.
+done/fixed/critério sem `noclaf verify` verde.

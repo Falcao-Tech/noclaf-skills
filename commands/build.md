@@ -35,10 +35,9 @@ nunca reincorpore os diffs ou os outputs completos dos subagentes no seu context
 - **Atualize a base antes de cada wave** — `git fetch` e leve a base local pro remote. Nunca
   escalone uma wave sobre base defasada.
 - **Um worktree por ticket** — nada de dois agentes na mesma working tree. Para **cada** ticket
-  da wave, rode o **passo 2 do `/implement`** (o bloco determinístico: acha raiz/default, cria
-  worktree + branch, instala deps, registra no IDE) — a branch segue o **padrão obrigatório**
-  `<feature|bugfix|hotfix>/<CHAVE-123>-<descricao>` definido lá, com a chave do ticket como
-  referência. Ticket sem chave → **PARE** e peça; não escalone ele.
+  da wave: `noclaf start <CHAVE> <descrição> --base <branch de integração ou do épico>` (o mesmo do
+  `/implement §2`: branch no padrão, worktree, deps, `.env*`, mapa). Guarde o `worktree` do JSON.
+  Ticket sem chave → **PARE** e peça; não escalone ele.
 - **Branch de integração** — mantenha uma `build/<stem>-integration` local, criada da base
   atualizada. É nela que os tickets aprovados entram (passo 7); ela é o ponto de partida das
   waves seguintes. **Local**: nunca vai pro remote (por isso fica fora do padrão de branch) —
@@ -88,7 +87,7 @@ de fora (`blocked` = dependência pendente, `conflict` = arquivo disputado, `cap
 
 ## 3. Rodada da wave (agentes concorrentes)
 
-O bloco de worktree do `/implement` (§1) já gerou o `docs/_map.md` de cada worktree — o índice
+O `noclaf start` (§1) já gerou o `docs/_map.md` de cada worktree — o índice
 `arquivo → símbolos` que os agentes grepam pra localizar código. Depois de muitas mudanças num
 ticket, regere o dele: `noclaf map --project <worktree>`.
 
@@ -102,8 +101,8 @@ mantenha um contador de iterações próprio e rode o mini-loop:
 1. **code-executor** (subagente) — implementa **só este ticket** no seu worktree seguindo o
    harness (`docs/_rules` + `docs/_patterns` + `AGENTS.md`). Recebe o **brief do repo-scout** e
    **confia nele**: abre só os arquivos que vai editar (ou ler pra editar), e usa o
-   `docs/_map.md` pra localizar o resto — **não relê o repo pra "entender"**. Deixa **staged**;
-   devolve o resumo.
+   `docs/_map.md` pra localizar o resto — **não relê o repo pra "entender"**. Valida com
+   `noclaf verify --changed --project <worktree>`. Deixa **staged**; devolve o resumo.
 2. **code-reviewer** (subagente, contexto limpo) — valida o diff contra o harness + os
    **critérios de aceitação** do ticket. Devolve `approved` ou `changes_requested` + motivos.
 3. **Gate** (veredito canônico do reviewer — o token `approved`/`changes_requested`):
@@ -137,11 +136,12 @@ vira o handoff (§9).
 
 ## 4. Gate de segurança (por ticket, antes de fechar)
 
-No worktree do ticket, rode o **bloco de gate do `/implement §4`** (lint + build + testes com os
-scripts que existem — não invente). Ele grava um carimbo do estado verde: o `/deliver §2` e as
-passadas seguintes leem o carimbo e **não** rodam a suíte de novo se nada mudou. Nunca rode o gate
-"por garantia" por fora do bloco — é exatamente a repetição que queima tempo e tokens. Vermelho → **PARE aquele ticket** e reporte; **nunca** dê push em código quebrado. Se
-a wave tocou áreas comuns, rode o gate **de novo na branch de integração** depois do passo 7.
+`noclaf verify --project <worktree>` — o gate inteiro, na versão de Node/Python do repo. Ele grava
+um carimbo do estado verde: o `noclaf deliver` exige o carimbo, e rodar de novo sem mudança
+responde na hora. Nunca rode lint/testes "por garantia" por fora dele — é exatamente a repetição
+que queima tempo e tokens. Vermelho → leia o `tail` do passo, **PARE aquele ticket** e reporte;
+**nunca** dê push em código quebrado. Se a wave tocou áreas comuns, rode-o **de novo na branch de
+integração** depois do passo 7.
 
 ## 5. Fecho (motor do /deliver)
 
@@ -152,13 +152,13 @@ sozinho não vira PR: ele entra na branch do épico e espera os irmãos.
 - **Base do PR:** a branch do **épico anterior** enquanto o PR dela estiver aberto; se ela já
   foi mergeada no remote, a base real (`dev`). É o empilhamento — cada PR mostra só o seu diff.
   Confira antes de abrir: `gh pr view <pr do épico anterior> --json state -q .state`.
-- **Corpo do PR:** o template estruturado do `/deliver §6`. Na seção `Ticket`, **uma linha por
+- **Corpo do PR:** o template estruturado do `/deliver §2`. Na seção `Ticket`, **uma linha por
   issue com a keyword repetida** (`Closes #82` / `Closes #83` — `Closes #82 #83` fecharia só a
   primeira), mais a issue do épico. O épico só fecha quando todas as sub-issues fecharem, então
   liste-o sem keyword: `Épico #81`.
 - **Título:** `<tipo>: <o que o épico entrega>` — o épico, não o último ticket.
-- O gate de publicação do `/deliver §6b` vale igual, e agora ele também confere que o GitHub
-  vinculou **todas** as issues citadas.
+- O `noclaf deliver` recusa `Ticket` com issue sem keyword própria e só devolve
+  `published: true` com o PR apontando pro HEAD publicado.
 
 **Sem épicos → um PR por ticket** (não por wave), como antes — casa com o modelo de review de
 uma revisão por PR.
@@ -168,23 +168,20 @@ uma revisão por PR.
   coisa sair da máquina. Com vários tickets prontos, apresente-os juntos, uma vez.
 - **`--auto`:** siga direto.
 
-Então rode o `/deliver` **no worktree do ticket** — **nunca** o `/ship` nativo do Claude Code, que
-tem outro formato de commit e de PR. O hook `guard-git` barra branch, commit e PR fora do padrão: se
-ele bloquear, corrija a mensagem e repita, sem contornar: divide em `docs:` + `<feat|fix|…>:`, faz **push**
-com upstream e abre o **PR** (`gh pr create`) — corpo no **template estruturado** do `/deliver §6`
-(Ticket, Escopo, Fora de escopo, Arquivos/funções afetados, Cenários de teste, Rollout &
-kill-switch). `gh` ausente/não autenticado → commit + push seguem; imprima o comando do PR pro
-humano. Ao abrir o PR, o `/deliver` já chama `nos_attach_pr(task_id, pr_url)` por ticket vinculado —
-a task entra em `code_review`/`review_state=pending` (**não** vai a `done` aqui).
+Então entregue **pelo `/deliver`** (§1 `review-changes`, §2 mensagens e corpo, §3 `noclaf deliver
+--project <worktree> --base <base> …`, §4 `nos_attach_pr` + issues) — **nunca** o `/ship` nativo do
+Claude Code, nem `git commit`/`gh pr create` à mão. `ok: false` → corrija o que os `problems`
+dizem e repita, sem contornar. `pr.error` → commit + push seguiram; o comando do PR vai pro
+handoff. A task do NOS entra em `code_review`/`review_state=pending` (**não** vai a `done` aqui).
 
-**Gate de publicação (`/deliver §6b`) é obrigatório por ticket** — no `--auto` não há humano
-olhando o resultado, então é a única coisa entre "PR aberto" e trabalho perdido. Vermelho →
-aquele ticket **não** é entregue, o worktree **não** é removido, e ele vai pro handoff como
-`publicação falhou`. Nunca siga pro §6 com o gate vermelho.
+**`published: true` é obrigatório por ticket** — no `--auto` não há humano olhando o resultado,
+então é a única coisa entre "PR aberto" e trabalho perdido. `false` → aquele ticket **não** é
+entregue, o worktree **fica**, e ele vai pro handoff como `publicação falhou`. Nunca siga pro §6
+sem ele.
 
 **Base do PR:** a base real (`dev`) quando o ticket não depende de nada ainda aberto. Se ele
-depende de um ticket cujo PR **ainda está aberto**, empilhe: `gh pr create --base <branch do
-bloqueador>` — assim o diff mostra só o que é dele.
+depende de um ticket cujo PR **ainda está aberto**, empilhe: `noclaf deliver --base <branch do
+bloqueador> …` — assim o diff mostra só o que é dele.
 
 ## 6. Review externo pós-PR (pr-reviewer + gate no NOS)
 
