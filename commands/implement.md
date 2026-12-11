@@ -117,6 +117,38 @@ noclaf verify             # antes do handoff: o gate inteiro — é ele que o /d
   DB ao vivo) fica anotado como deploy-time.
 - **BUG** — confirme que a **reprodução não reproduz mais**.
 
+### QA de tela — `noclaf qa`
+
+Cenário `[auto]` que só se prova **na tela** (texto, estado, perfil) vira um arquivo de cenários
+fora do diff, nunca navegador na mão nem print lido um a um:
+
+```js
+// <scratchpad>/<KEY>.qa.mjs — fora do repo, para não entrar no commit
+export const role = 'gerente';                 // perfil de login (qa.roles do noclaf.json)
+export const views = ['light', 'dark', 'm375'];
+export default {
+  'QA2 gerente vê o total do mês': async ({ page, goto, see }) => {
+    await goto('/reports/hours');
+    await see('Total do mês');
+    await page.getByRole('button', { name: 'Exportar' }).waitFor();
+  },
+};
+```
+
+```bash
+noclaf qa <scratchpad>/<KEY>.qa.mjs             # uma linha ok/fail por cenário e vista, print em disco
+noclaf qa <scratchpad>/<KEY>.qa.mjs --only QA2  # só o que você mexeu
+```
+
+- O comando cuida de login por perfil (sessão salva e renovada), vistas, script de início, subir
+  o app (`qa.serve`) e prints. O seu arquivo só **navega e afirma**: `getByRole`/`see` com os
+  textos exatos do Roteiro.
+- Falhou → leia `error` do resultado; abra o `screenshot` **só** dela. Verde não precisa de print lido.
+- Config no `noclaf.json` → `"qa": { "baseUrl", "serve", "initScript", "loginPath" }`; login por
+  perfil é da máquina, no `noclaf.user.json` → `"qa": { "roles": { "<perfil>": { "cookie": {
+  "name", "path", "command" } } } }` (o `command` imprime o token; nada de senha em arquivo do repo).
+  Sem `qa` configurado → o cenário vira `[manual]`; avise.
+
 ## 5. Revise
 
 Rode a revisão do diff staged antes do handoff (`/code-review` / a skill `review-changes`).
