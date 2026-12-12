@@ -63,7 +63,7 @@ vez só**: ele acha a raiz e a default branch, cria-ou-reutiliza o worktree e in
   **não** serve. Sem chave → **PARE e pergunte** a chave da tarefa; nunca invente nem omita.
 - `descrição`: resumo em kebab-case, minúsculo, sem acento, 2–5 palavras (`report-profile`).
 - `stem` = `<referência>-<descrição>`; `branch` = `<tipo>/<stem>`. O tipo dirige a inferência de
-  commit do `/ship`; a referência deixa a chave **extraível por regex** da branch.
+  commit do `/deliver`; a referência deixa a chave **extraível por regex** da branch.
 
 ```bash
 set -euo pipefail
@@ -137,7 +137,7 @@ sempre parte da default quando a branch não existe. Faça **todo o resto dentro
   ```
 
   Ele cria a branch no remote **no tip atual de `$def` no servidor** — que pode ter andado
-  depois que o worktree saiu do `$def` local. Quando isso acontece, o `git push -u` do `/ship`
+  depois que o worktree saiu do `$def` local. Quando isso acontece, o `git push -u` do `/deliver`
   é rejeitado por *non-fast-forward*: `git fetch origin "$branch" && git rebase "origin/$branch"`
   e repita o push. Branch remota já existente / `gh` ausente → falha calado, siga.
 - **Traga a nota pra dentro (SPEC/BUG):** copie `docs/specs|bugs/<file>.md` pro worktree e
@@ -184,6 +184,10 @@ convencionais; imprime a lista pra você rodar os de nome fora do padrão):
 
 ```bash
 set -uo pipefail
+# Carimbo: o mesmo estado (HEAD + diff + não rastreados) já verde não roda a suíte de novo.
+stamp="$(git rev-parse --git-dir)/noclaf-verify"
+key=$( { git rev-parse HEAD; git diff HEAD; git ls-files -o --exclude-standard -z | xargs -0 shasum 2>/dev/null; } | shasum | cut -c1-40)
+[ "$(cat "$stamp" 2>/dev/null)" = "$key" ] && { echo "✅ verde (carimbo $key: nada mudou desde o último gate)"; exit 0; }
 fail=0; step(){ echo "▶ $*"; "$@" || fail=1; }
 if [ -f package.json ]; then
   pm=npm; [ -f yarn.lock ] && pm=yarn; [ -f pnpm-lock.yaml ] && pm=pnpm
@@ -194,7 +198,7 @@ elif [ -f pyproject.toml ] || [ -f setup.cfg ]; then
 elif [ -f Cargo.toml ]; then
   step cargo clippy -q; step cargo build -q; step cargo test -q
 fi
-[ "$fail" = 0 ] && echo "✅ verde" || { echo "❌ vermelho — conserte antes de finalizar"; exit 1; }
+[ "$fail" = 0 ] && echo "$key" > "$stamp" && echo "✅ verde" || { echo "❌ vermelho — conserte antes de finalizar"; exit 1; }
 ```
 
 Se nenhum script padrão casou mas a lista impressa tem equivalentes (`check`, `ci`, `test:unit`…),
@@ -229,7 +233,7 @@ Trate os achados: conserte o que for seu antes de entregar.
 - **TICKETS** — capture qualquer decisão duradoura como ADR se for transversal.
 
 **Todos — entrega:** **`git add` (STAGE) mas NÃO commit** — o usuário commita. Diga a ele
-**onde fica o worktree**; o **`/ship`** remove o worktree depois de dar push + abrir o PR
+**onde fica o worktree**; o **`/deliver`** remove o worktree depois de dar push + abrir o PR
 (o trabalho já está seguro na branch) — não remova você aqui, nada foi commitado ainda.
 Handoff enxuto: branch + path do worktree, o que mudou (por área), lint/build/testes
 rodados + resultado, o que ainda precisa do usuário.

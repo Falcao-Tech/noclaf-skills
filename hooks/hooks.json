@@ -6,15 +6,19 @@
       "matcher": "Bash",
       "description": "Bloqueia `git commit` quando o diff staged adiciona um bloco de comentário em prosa acima de 3 linhas — backstop de qualidade de comentários (estilo ponytail). Roda antes do Bash e cancela o commit (exit 2); pra pular deliberadamente, use `git commit --no-verify`.",
       "script": "check-comment-length.py",
-      "clients": ["claude-code"]
+      "clients": [
+        "claude-code"
+      ]
     },
     {
-      "id": 2,
+      "id": 3,
       "event": "PreToolUse",
       "matcher": "Bash",
-      "description": "Bloqueia `git commit` quando um arquivo staged passa de 300 linhas ou tem função acima de 30 linhas — backstop mecânico de tamanho (file-length + function-length). Cobre linguagens de chave (TS/Swift/Kotlin/…) e Python. Cancela o commit (exit 2); pra pular deliberadamente, use `git commit --no-verify`.",
-      "script": "check-code-size.py",
-      "clients": ["claude-code"]
+      "description": "Bloqueia, nos repos do noclaf (org Falcao-Tech ou com noclaf.json), branch fora de <feature|bugfix|hotfix>/<CHAVE-123>-<descricao>, commit fora do formato (título Conventional Commits em inglês ≤80, linha em branco, corpo de uma linha em português ≤120, sem trailers) e `gh pr create` sem as seções do template do /deliver. Cancela o comando (exit 2) e diz como corrigir; não aceita --no-verify.",
+      "script": "guard-git.py",
+      "clients": [
+        "claude-code"
+      ]
     }
   ]
 }

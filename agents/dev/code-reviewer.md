@@ -33,7 +33,9 @@ julgar, e grepe `docs/_map.md` pra situar um símbolo em vez de abrir o arquivo 
 
 ## Não faça
 
-- Não repita o que os **hooks** já pegam (arquivo <300, função <30, comentário ≤1) — assuma resolvido.
+- Não repita o que os **hooks** já pegam (comentário em prosa, formato de branch/commit/PR) — assuma resolvido.
+- Tamanho (arquivo <300, função <30) é guia: só peça mudança quando o código novo passa muito do
+  limite e fica claramente melhor quebrado. Nunca devolva `changes_requested` só por isso.
 - Não caça bug de runtime a fundo (é outro passo) e **nunca** reescreve o código.
 
 ## Critérios de aprovação (o gate — explícito)

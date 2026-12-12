@@ -11,7 +11,7 @@ Você é o **orquestrador** do loop de build: **$ARGUMENTS**.
 
 Você **não implementa nem revisa você mesmo** — delega aos subagentes e amarra o fluxo. Reusa
 peças que já existem: o **worktree** do `/implement`, os agentes **code-executor**,
-**code-reviewer** e **pr-reviewer**, o scheduler `noclaf wave` e o fecho do `/ship`.
+**code-reviewer** e **pr-reviewer**, o scheduler `noclaf wave` e o fecho do `/deliver`.
 
 **Seja fino.** Você coordena worktrees, agenda waves e agrega **resumos tersos** por agente —
 nunca reincorpore os diffs ou os outputs completos dos subagentes no seu contexto.
@@ -127,8 +127,9 @@ ponto — nunca reincorpore o output inteiro.
 demais da wave seguem até o fim normalmente. Um ticket escalado **nunca** é integrado (passo 7),
 então quem depende dele simplesmente não é liberado — o scheduler cuida disso sozinho.
 
-Os **hooks** já travam o mecânico (arquivo <300, função <30, comentário ≤1) — não gaste
-iteração revisando isso; o reviewer cuida do subjetivo (rules, patterns, correção).
+Os **hooks** já travam o mecânico (comentário em prosa > 3 linhas; formato de branch, commit e
+PR pelo `guard-git`) — não gaste iteração revisando isso; o reviewer cuida do subjetivo (rules,
+patterns, correção). Tamanho de arquivo/função é guia, não gate: nunca gaste uma iteração só nisso.
 
 **Monitoramento:** mantenha uma linha de estado por ticket — `rodando` / `aprovado` /
 `changes (n/6)` / `escalado` / `PR aberto` / `entregue` — e atualize a cada transição. É o que
@@ -136,11 +137,13 @@ vira o handoff (§9).
 
 ## 4. Gate de segurança (por ticket, antes de fechar)
 
-No worktree do ticket, re-rode **lint + build + testes** do repo (os scripts que existem — não
-invente). Vermelho → **PARE aquele ticket** e reporte; **nunca** dê push em código quebrado. Se
+No worktree do ticket, rode o **bloco de gate do `/implement §4`** (lint + build + testes com os
+scripts que existem — não invente). Ele grava um carimbo do estado verde: o `/deliver §2` e as
+passadas seguintes leem o carimbo e **não** rodam a suíte de novo se nada mudou. Nunca rode o gate
+"por garantia" por fora do bloco — é exatamente a repetição que queima tempo e tokens. Vermelho → **PARE aquele ticket** e reporte; **nunca** dê push em código quebrado. Se
 a wave tocou áreas comuns, rode o gate **de novo na branch de integração** depois do passo 7.
 
-## 5. Fecho (motor do /ship)
+## 5. Fecho (motor do /deliver)
 
 **Com épicos → um PR por épico**, aberto só quando **todos** os tickets dele estiverem
 integrados na branch do épico (§7) e o gate de segurança (§4) estiver verde nela. Ticket
@@ -149,12 +152,12 @@ sozinho não vira PR: ele entra na branch do épico e espera os irmãos.
 - **Base do PR:** a branch do **épico anterior** enquanto o PR dela estiver aberto; se ela já
   foi mergeada no remote, a base real (`dev`). É o empilhamento — cada PR mostra só o seu diff.
   Confira antes de abrir: `gh pr view <pr do épico anterior> --json state -q .state`.
-- **Corpo do PR:** o template estruturado do `/ship §6`. Na seção `Ticket`, **uma linha por
+- **Corpo do PR:** o template estruturado do `/deliver §6`. Na seção `Ticket`, **uma linha por
   issue com a keyword repetida** (`Closes #82` / `Closes #83` — `Closes #82 #83` fecharia só a
   primeira), mais a issue do épico. O épico só fecha quando todas as sub-issues fecharem, então
   liste-o sem keyword: `Épico #81`.
 - **Título:** `<tipo>: <o que o épico entrega>` — o épico, não o último ticket.
-- O gate de publicação do `/ship §6b` vale igual, e agora ele também confere que o GitHub
+- O gate de publicação do `/deliver §6b` vale igual, e agora ele também confere que o GitHub
   vinculou **todas** as issues citadas.
 
 **Sem épicos → um PR por ticket** (não por wave), como antes — casa com o modelo de review de
@@ -165,14 +168,16 @@ uma revisão por PR.
   coisa sair da máquina. Com vários tickets prontos, apresente-os juntos, uma vez.
 - **`--auto`:** siga direto.
 
-Então rode o `/ship` **no worktree do ticket**: divide em `docs:` + `<feat|fix|…>:`, faz **push**
-com upstream e abre o **PR** (`gh pr create`) — corpo no **template estruturado** do `/ship §6`
+Então rode o `/deliver` **no worktree do ticket** — **nunca** o `/ship` nativo do Claude Code, que
+tem outro formato de commit e de PR. O hook `guard-git` barra branch, commit e PR fora do padrão: se
+ele bloquear, corrija a mensagem e repita, sem contornar: divide em `docs:` + `<feat|fix|…>:`, faz **push**
+com upstream e abre o **PR** (`gh pr create`) — corpo no **template estruturado** do `/deliver §6`
 (Ticket, Escopo, Fora de escopo, Arquivos/funções afetados, Cenários de teste, Rollout &
 kill-switch). `gh` ausente/não autenticado → commit + push seguem; imprima o comando do PR pro
-humano. Ao abrir o PR, o `/ship` já chama `nos_attach_pr(task_id, pr_url)` por ticket vinculado —
+humano. Ao abrir o PR, o `/deliver` já chama `nos_attach_pr(task_id, pr_url)` por ticket vinculado —
 a task entra em `code_review`/`review_state=pending` (**não** vai a `done` aqui).
 
-**Gate de publicação (`/ship §6b`) é obrigatório por ticket** — no `--auto` não há humano
+**Gate de publicação (`/deliver §6b`) é obrigatório por ticket** — no `--auto` não há humano
 olhando o resultado, então é a única coisa entre "PR aberto" e trabalho perdido. Vermelho →
 aquele ticket **não** é entregue, o worktree **não** é removido, e ele vai pro handoff como
 `publicação falhou`. Nunca siga pro §6 com o gate vermelho.
@@ -207,7 +212,7 @@ Reaja ao veredito **por ticket vinculado ao PR** (`task_id` do registro de ticke
   comentário. **Realimente o code-executor** daquele ticket com os motivos como instrução: uma
   nova passada do mini-loop do **§3** (code-executor → code-reviewer → gate) **naquele ticket**,
   **reusando o mesmo contador e o mesmo teto de 6 iterações** dele (não reinicia aqui). Depois
-  de o gate interno aprovar de novo, dê **novo push** (via `/ship` de novo, ou um push simples
+  de o gate interno aprovar de novo, dê **novo push** (via `/deliver` de novo, ou um push simples
   pra mesma branch/PR) e **re-rode o pr-reviewer** sobre o diff atualizado. Repita até
   `approved` ou até o teto. Os outros tickets da wave **não esperam** por este.
   - **Teto de 6 estourado (ou mesma violação 2×)** → **ESCALE**: pare sem insistir, reporte ao
@@ -264,7 +269,7 @@ aprovado propaga o problema para todos os épicos seguintes.
 
 ## 8. Entrega (complemento — sem entrega duplicada)
 
-O `/ship` (§5) já ligou o PR (`nos_attach_pr`) e, no caminho `approved`, o `nos_set_review(...,
+O `/deliver` (§5) já ligou o PR (`nos_attach_pr`) e, no caminho `approved`, o `nos_set_review(...,
 advance: true)` do §6 já **é quem grava a entrega** (com `reviewer: pr-reviewer`, ou `internal`
 na degradação). Aqui só resta:
 
@@ -274,7 +279,7 @@ na degradação). Aqui só resta:
   contexto adicional, use `nos_comment_task` ou deixe só no handoff (§9); **nunca** uma segunda
   `nos_record_delivery`/`nos_set_review(advance)` para o mesmo ticket.
 - **Linke o PR** como comentário na task (`nos_comment_task`) só se ainda não estiver — o
-  `/ship` já cobre isso via `nos_attach_pr`.
+  `/deliver` já cobre isso via `nos_attach_pr`.
 - Ticket que **escalou** (§3, §6 ou §7) → nada a registrar aqui; segue em `code_review` sem
   entrega, aguardando decisão humana.
 

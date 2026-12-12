@@ -7,7 +7,7 @@ Ponto de entrada do repo. Tudo aqui (menos `dependencies/`) é distribuído pra
 
 Slash-commands, por seção — índice: [commands](commands/README.md).
 
-- **[dev](commands/dev/README.md)** — o loop de spec-driven dev: `init-sdd` → `to-doc` (spec) → (`to-tickets`) → `implement` → `ship`.
+- **[dev](commands/dev/README.md)** — o loop de spec-driven dev: `init-sdd` → `to-doc` (spec) → (`to-tickets`) → `implement` → `deliver`.
 - **[productivity](commands/productivity/README.md)** — fluxo de trabalho fora do código (vazio).
 
 ## Skills
@@ -50,6 +50,7 @@ Pra registrar um repo novo, use a skill [new-boilerplate](skills/dev/general/new
 Scripts + gatilho que o cliente roda em eventos do ciclo de vida — provisionados e registrados no `settings.json` pelo CLI. Índice: [hooks](hooks/README.md).
 
 - **dev** — [check-comment-length](hooks/README.md): bloqueia `git commit` que adiciona bloco de comentário em prosa > 3 linhas.
+- **dev** — [guard-git](hooks/guard-git.py): bloqueia branch, commit e PR fora do padrão da empresa (testes em `hooks/tests/`).
 
 ## Rules
 
