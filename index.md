@@ -67,7 +67,7 @@ Processos de várias fases que vivem em repo próprio (não são sincronizados p
 ## Como chega no worker
 
 ```
-bundle/  ──(noclaf sync / noclaf init)──►  ~/.claude/{commands,skills,agents,hooks}
+bundle/  ──(noclaf sync)──►  ~/.claude/{commands,skills,agents,hooks}
          hooks/        também registram o gatilho no settings.json do cliente
          dependencies/ NÃO são copiadas — só listadas como libs a instalar
          scripts/      tooling de build local — não sai daqui
