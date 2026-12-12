@@ -119,5 +119,35 @@ class Scope(unittest.TestCase):
         self.assertEqual(r.returncode, 0)
 
 
+class CheckPr(unittest.TestCase):
+    GOOD = "feat(dev): add the pr check\n\nConfere branch, título, corpo e commits do PR no CI.\n"
+
+    def test_good_pr(self):
+        msgs = [self.GOOD, "Merge branch 'main' into feature/NOS-1-x\n"]
+        self.assertEqual(g.check_pr("feature/NOS-1-pr-check", "feat(dev): add the pr check", PR_BODY, msgs), [])
+
+    def test_bad_pr(self):
+        errs = g.check_pr("fix-stuff", "adiciona o check", "sem template", ["wip\n"])
+        self.assertTrue(any("branch 'fix-stuff'" in e for e in errs))
+        self.assertTrue(any("título 'adiciona o check'" in e for e in errs))
+        self.assertTrue(any("seções do template" in e for e in errs))
+        self.assertTrue(any(e.startswith("commit 'wip'") for e in errs))
+
+    def test_cli_reads_the_commit_range(self):
+        repo = pathlib.Path(subprocess.run(["mktemp", "-d"], capture_output=True, text=True).stdout.strip())
+        git = lambda *a: subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t",
+                                         "-c", "commit.gpgsign=false", *a], capture_output=True, text=True)
+        git("init", "-q")
+        git("commit", "-q", "--allow-empty", "-m", "chore: start")
+        base = git("rev-parse", "HEAD").stdout.strip()
+        git("commit", "-q", "--allow-empty", "-m", "wip")
+        body = repo / "body.md"
+        body.write_text(PR_BODY)
+        run = subprocess.run([sys.executable, str(HOOK), "check-pr", "feature/NOS-1-x", "feat: add x", str(body),
+                              f"{base}..HEAD"], cwd=repo, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("::error::commit 'wip'", run.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
