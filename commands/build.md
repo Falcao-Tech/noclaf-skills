@@ -228,7 +228,9 @@ Paralelizar não afrouxa nenhum dos dois gates: eles rodam igual, só que mais d
 ### 6b. Gate de QA
 
 Os cenários **`[auto]`** do Roteiro de QA já foram provados no loop (o `code-executor` os
-vira teste; o `code-reviewer` não aprova sem eles; o §4 roda os testes). Aqui só se decide o
+vira teste, e o de tela vira cenário do `noclaf qa`; o `code-reviewer` não aprova sem eles; o
+§4 roda os testes). Antes de integrar a wave, rode o `noclaf qa` dos tickets de tela de uma vez
+na integração: cenário vermelho volta pro ticket. Aqui só se decide o
 destino da task: sobrou `[manual]` em aberto → **`qa`** via `to-qa`; senão → **`done`**. Ticket
 sem Roteiro de QA (registro antigo) → trate como sem `[manual]`, e avise no handoff.
 

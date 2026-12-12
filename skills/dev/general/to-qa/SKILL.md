@@ -32,7 +32,8 @@ Para cada cenário `QA<n>`:
 
 - **Mensagem citada** → confira contra o código e cite **exata**; "a confirmar" sai daqui resolvido.
 - **`[auto]`** → existe teste/evidência que o prova (do `code-executor`/`/build`, ou rode você)?
-  Sim → marque o item como feito no checklist e cite a evidência. Não → vira `[manual]`.
+  Cenário de tela: a evidência é a linha `ok` do `noclaf qa` (id + vista). Sim → marque o item
+  como feito no checklist e cite a evidência. Não → vira `[manual]`.
 - Cenário que a entrega **não** cobre (escopo cortado) → tire do card e diga no Escopo entregue.
 - Comportamento entregue **sem** cenário → acrescente, no mesmo formato.
 

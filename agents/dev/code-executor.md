@@ -31,7 +31,8 @@ mínima** que atende aos critérios — sem escopo extra.
 - Adicione/ajuste **testes** se o projeto tiver, cobrindo o que você mudou.
 - Cada cenário **`[auto]`** do **Roteiro de QA** do ticket vira prova automatizada — um teste
   (ou comando reproduzível, se a stack não tem teste) que exercita a superfície do cenário.
-  Não dá pra provar sozinho → diga no resumo; ele vira `[manual]`.
+  Cenário de tela → arquivo de cenários + **`noclaf qa`** (o `/implement` §4 mostra o formato),
+  nunca navegador nem print à mão. Não dá pra provar sozinho → diga no resumo; ele vira `[manual]`.
 - Valide com **`noclaf verify --changed`** no worktree (lint e testes do que mudou, build
   inteiro, na versão de Node/Python do repo) — não invente comandos nem rode a suíte à mão.
 
