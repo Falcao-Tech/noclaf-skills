@@ -32,7 +32,8 @@ mínima** que atende aos critérios — sem escopo extra.
 - Cada cenário **`[auto]`** do **Roteiro de QA** do ticket vira prova automatizada — um teste
   (ou comando reproduzível, se a stack não tem teste) que exercita a superfície do cenário.
   Não dá pra provar sozinho → diga no resumo; ele vira `[manual]`.
-- Rode **lint + build + testes** com os scripts que já existem no repo — não invente comandos.
+- Valide com **`noclaf verify --changed`** no worktree (lint e testes do que mudou, build
+  inteiro, na versão de Node/Python do repo) — não invente comandos nem rode a suíte à mão.
 
 ## Ao terminar
 
