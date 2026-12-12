@@ -1,0 +1,37 @@
+# Checks branch, title, template body and commits of a PR against the company pattern (hooks/guard-git.py).
+# Other repos call it: jobs.convention.uses: Falcao-Tech/noclaf-skills/.github/workflows/pr-convention.yml@main
+name: pr-convention
+
+on:
+  workflow_call:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  convention:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@v4
+        with:
+          repository: Falcao-Tech/noclaf-skills
+          ref: main
+          path: .noclaf-skills
+          sparse-checkout: hooks/guard-git.py
+          sparse-checkout-cone-mode: false
+      - name: guard-git check-pr
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          printf '%s' "$BODY" > "$RUNNER_TEMP/pr-body.md"
+          python3 .noclaf-skills/hooks/guard-git.py check-pr "$BRANCH" "$TITLE" "$RUNNER_TEMP/pr-body.md" "$BASE..$HEAD"

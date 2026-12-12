@@ -9,7 +9,7 @@ import sys
 
 ORGS = [o for o in os.environ.get("NOCLAF_GUARD_ORGS", "Falcao-Tech").split(",") if o]
 BRANCH_RE = re.compile(r"^(feature|bugfix|hotfix)/[A-Z][A-Z0-9]*-[0-9]+-[a-z0-9]+(-[a-z0-9]+)*$")
-BRANCH_OK = re.compile(r"^(main|master|dev|develop|production|staging|release/v?\d+(\.\d+)*|build/.+-integration|claude/.+)$")
+BRANCH_OK = re.compile(r"^(main|master|dev|develop|production|staging|release/v?\d+(\.\d+)*|build/.+-integration|claude/.+|dependabot/.+)$")
 TYPES = "feat|fix|refactor|perf|docs|test|chore|build|ci|style|revert|release"
 TITLE_RE = re.compile(rf"^({TYPES})(\([a-z0-9._/-]+\))?!?: \S")
 TITLE_SKIP = re.compile(r'^(Merge |Revert "|release v\d)')
@@ -23,7 +23,7 @@ EN_WORDS = {"the", "and", "of", "to", "is", "are", "with", "for", "when", "now",
 PR_SECTIONS = ["## Ticket", "## Escopo", "## Fora de escopo", "## Arquivos/funções afetados",
                "## Cenários de teste", "## Rollout & kill-switch"]
 SEPARATORS = {"&&", "||", ";", "|", "&", "\n", ";;"}
-PREFIX = {"then", "else", "elif", "do", "if", "!", "{", "(", "time", "command", "exec", "rtk", "sudo", "until", "while"}
+PREFIX = {"then", "else", "elif", "do", "if", "!", "{", "(", "time", "command", "exec", "sudo", "until", "while"}
 
 
 def words(text):
@@ -292,7 +292,30 @@ def check_command(cmd, cwd, scope=in_scope):
     return errs
 
 
+def check_pr(branch, title, body, messages):
+    """Errors of an opened PR: its branch, title, template body and every non-merge commit."""
+    errs = check_branch(branch) + check_title(title) + check_pr_body(body)
+    for msg in messages:
+        errs += [f"commit '{msg.strip().splitlines()[0]}': {e}" for e in check_message(msg)]
+    return errs
+
+
+def pr_main(argv):
+    """CI mode: guard-git.py check-pr <branch> <title> <body-file> <base>..<head>."""
+    branch, title, body_file, rng = argv
+    with open(body_file, encoding="utf-8") as f:
+        body = f.read()
+    log = subprocess.run(["git", "log", "--no-merges", "--format=%B%x00", rng],
+                         capture_output=True, text=True, check=True).stdout
+    errs = check_pr(branch, title, body, [m for m in log.split("\0") if m.strip()])
+    for e in errs:
+        print(f"::error::{e}")
+    return 1 if errs else 0
+
+
 def main():
+    if sys.argv[1:2] == ["check-pr"]:
+        return pr_main(sys.argv[2:])
     try:
         data = json.load(sys.stdin)
     except ValueError:
