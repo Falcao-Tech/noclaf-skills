@@ -43,8 +43,8 @@ mensagens, o corpo do PR e o OK do usuário. **Não** reproduza esses passos com
   corpo **uma linha em português** (≤ 120), sem trailers. O tipo segue a branch (`feature/` →
   `feat` por padrão, `bugfix/`/`hotfix/` → `fix`) e a natureza do diff.
 - **Mudou algo em `docs/` e em código?** Passe também `--docs-title "docs: …"` e `--docs-body`.
-- **Stage:** se o usuário já deu stage num subconjunto, ele é respeitado; senão o comando dá stage
-  em tudo (respeitando `.gitignore`, recusando `.env*` e `node_modules`).
+- **Stage:** o comando dá stage em tudo, mesmo que parte já esteja no stage (respeitando `.gitignore`,
+  recusando `.env*` e `node_modules`): o `verify` carimba a árvore inteira e o worktree é apagado depois.
 - **Corpo do PR** num arquivo, com as seções nesta ordem — sem conteúdo → `n/a`, **nunca** omita
   o cabeçalho (o review automatizado lê esse formato):
 
