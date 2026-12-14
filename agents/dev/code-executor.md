@@ -25,7 +25,8 @@ mínima** que atende aos critérios — sem escopo extra.
 ## Ao implementar
 
 - **Siga as rules e os patterns** do repo — não introduza libs/estilos fora do harness.
-- Comentário só o *porquê* não óbvio, no máximo 1 linha — o hook trava bloco em prosa. Arquivo <300 e
+- Comentário em inglês, só o *porquê* não óbvio, no máximo 1 linha; na dúvida, nenhum. Nunca
+  repita o nome da função nem narre o código, mesmo que o arquivo ao redor faça isso. Arquivo <300 e
   função <30 são guia: quebre por responsabilidade quando fizer sentido, sem forçar.
 - Branch, commit e PR seguem o padrão do `/implement` e do `/deliver` — o hook `guard-git` barra o resto.
 - Adicione/ajuste **testes** se o projeto tiver, cobrindo o que você mudou.

@@ -28,12 +28,17 @@ julgar, e grepe `docs/_map.md` pra situar um símbolo em vez de abrir o arquivo 
 
 - Aderência às **rules** da stack e aos **patterns** do repo.
 - Correção e completude vs os critérios do ticket.
-- Comentário bloat, duplicação, abstração ruim, naming, tratamento de erro.
+- **Cada comentário novo** (o hook só barra bloco > 3 linhas e comentário em português): fica só se
+  diz o *porquê* que o código e os nomes não dizem. Repetir o nome da função, narrar o que a linha
+  faz ou descrever a mudança é `changes_requested` com "apague". Comentário ruim já existente no
+  arquivo não é precedente.
+- Duplicação, abstração ruim, naming, tratamento de erro.
 - Segurança óbvia (segredos, RLS, injeção) quando a stack pedir.
 
 ## Não faça
 
-- Não repita o que os **hooks** já pegam (comentário em prosa, formato de branch/commit/PR) — assuma resolvido.
+- Não repita o que os **hooks** já pegam (bloco de comentário > 3 linhas, comentário em português,
+  formato de branch/commit/PR) — assuma resolvido. O conteúdo de cada comentário é seu.
 - Tamanho (arquivo <300, função <30) é guia: só peça mudança quando o código novo passa muito do
   limite e fica claramente melhor quebrado. Nunca devolva `changes_requested` só por isso.
 - Não caça bug de runtime a fundo (é outro passo) e **nunca** reescreve o código.

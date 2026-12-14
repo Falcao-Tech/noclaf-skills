@@ -49,7 +49,7 @@ Pra registrar um repo novo, use a skill [new-boilerplate](skills/dev/general/new
 
 Scripts + gatilho que o cliente roda em eventos do ciclo de vida — provisionados e registrados no `settings.json` pelo CLI. Índice: [hooks](hooks/README.md).
 
-- **dev** — [check-comment-length](hooks/README.md): bloqueia `git commit` que adiciona bloco de comentário em prosa > 3 linhas.
+- **dev** — [check-comment-length](hooks/README.md): bloqueia `git commit` que adiciona bloco de comentário em prosa > 3 linhas ou, nos repositórios da org, comentário em português.
 - **dev** — [guard-git](hooks/guard-git.py): bloqueia branch, commit e PR fora do padrão da empresa (testes em `hooks/tests/`).
 
 ## Rules

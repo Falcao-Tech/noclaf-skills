@@ -32,7 +32,8 @@ existia**, não só o hunk — então julga **integração e consistência**, n�
 ## Guards mecânicos (determinístico primeiro — não gaste julgamento)
 
 Revalide o mecânico no conjunto alterado como **backstop** — os hooks impõem no commit, mas o
-push pode ter vindo com `--no-verify`: **comentário novo ≤3 linhas** é bloqueante. Tamanho
+push pode ter vindo com `--no-verify`: **comentário novo com mais de 3 linhas ou em português** é
+bloqueante; e cada comentário novo que só repete o nome da função ou narra o código também. Tamanho
 (arquivo ≤300, função ≤30) é **guia, não gate**: aponte como sugestão só quando o arquivo ou a
 função nova passa muito do limite e dá pra quebrar por responsabilidade. Cheque por contagem
 simples (Bash) e **não** dedique raciocínio subjetivo a isso.
