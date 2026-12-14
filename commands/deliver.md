@@ -84,8 +84,9 @@ noclaf deliver --title "<título>" --body "<linha em pt>" --pr-body <arquivo> \
   [--docs-title "docs: …" --docs-body "<linha>"] [--base <base>] [--draft]
 ```
 
-Saída `ok: false` → os `problems` dizem o que corrigir; corrija e rode de novo. **Nunca** use
-`--skip-verify` nem `--no-verify` sem o OK explícito do usuário. `pr.error` (sem `gh`, sem
+Saída `ok: false` → os `problems` dizem o que corrigir; corrija e rode de novo. Mudança de tela
+num repo com `qa` no `noclaf.json` só entrega depois de um `noclaf qa` verde com os mesmos
+arquivos. **Nunca** use `--skip-verify`, `--skip-qa` nem `--no-verify` sem o OK explícito do usuário. `pr.error` (sem `gh`, sem
 permissão) → commits e push já foram; passe ao usuário o erro e o `gh pr create` a rodar.
 `published: false` → o worktree **fica**; não feche issue nem marque nada como entregue.
 

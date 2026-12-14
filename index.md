@@ -51,6 +51,7 @@ Scripts + gatilho que o cliente roda em eventos do ciclo de vida — provisionad
 
 - **dev** — [check-comment-length](hooks/README.md): bloqueia `git commit` que adiciona bloco de comentário em prosa > 3 linhas.
 - **dev** — [guard-git](hooks/guard-git.py): bloqueia branch, commit e PR fora do padrão da empresa (testes em `hooks/tests/`).
+- **dev** — [guard-worktree](hooks/guard-worktree.py): o worktree é da sessão que o começou; outra sessão não edita, não commita, não mergeia nem roda os testes dele enquanto a dona estiver ativa.
 
 ## Rules
 

@@ -19,6 +19,16 @@
       "clients": [
         "claude-code"
       ]
+    },
+    {
+      "id": 4,
+      "event": "PreToolUse",
+      "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+      "description": "Nos repos do noclaf, o worktree fica com a primeira sessão que edita ou commita nele (subagentes dela incluídos). Enquanto essa sessão está ativa (última ação há menos de 1 h), outra sessão não edita, não commita, não dá push, não mergeia o PR dele nem roda testes, verify, qa ou deliver lá dentro: manda o que achou por SendMessage. Ler (diff, log, cat) é livre. Sessão parada há mais de 1 h perde o worktree para a próxima que editar.",
+      "script": "guard-worktree.py",
+      "clients": [
+        "claude-code"
+      ]
     }
   ]
 }
