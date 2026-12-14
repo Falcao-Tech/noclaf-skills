@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "ids": "node scripts/assign-ids.mjs",
-    "test": "python3 -m unittest discover -s hooks/tests -q"
+    "test": "python3 -m unittest discover -s hooks/tests -q",
+    "vendor": "node scripts/vendor-skills.mjs"
   },
   "files": [
     "commands",
@@ -16,7 +17,8 @@
     "squad",
     "dependencies",
     "index.md",
-    "README.md"
+    "README.md",
+    "THIRD_PARTY.md"
   ],
   "publishConfig": {
     "access": "public"

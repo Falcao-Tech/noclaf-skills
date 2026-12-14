@@ -42,6 +42,6 @@ Essa seção é a **âncora legível por máquina**: o writer da harness concate
 
 ## Skills externas (`skills:`)
 
-Um conjunto pode apontar uma skill de terceiro (ex.: `vercel-labs/agent-skills/...`, `mattpocock/skills/...`) que reforça o mesmo padrão — instalável via `npx skills add <owner/repo>`. Hoje é **referência** (documenta o "porquê"); pra ela ser de fato instalada no worker, declare-a também como uma **dependency** (`dependencies/<slug>.md` com `skills:`), que é o que a CLI oferece instalar no `sync`.
+Skill de terceiro que reforça uma regra não entra por `skills:` aqui: copie-a para `skills/` na mesma seção, listando-a em `scripts/vendored-skills.json` e rodando `npm run vendor`. Assim ela chega pelo `sync` sem download.
 
 > **Entrega:** o `noclaf sync`/`init` dentro de um repo com `noclaf.json` concatena a camada geral + a área + a stack selecionadas em `docs/_rules/noclaf.md` (e os critérios em `docs/_review.md`), ancorados no `AGENTS.md`. Os arquivos moram em `rules/dev/<área>/<stack>/rules.md` (geral: `rules/dev/general/general-rules.md`). Os agentes do squad recebem as rules por esse mesmo caminho — ver [squad](../squad/README.md).

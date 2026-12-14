@@ -3,7 +3,6 @@ title: Front-end — regras gerais da área
 description: Regras que valem pra qualquer stack de front-end (lovable, ssr, …) — estrutura, componentes e qualidade de UI. Os arquivos de stack (lovable-rules, ssr-rules) só adicionam o específico.
 applies-to: front-end
 extends: ../general/general-rules.md
-skills: vercel-labs/agent-skills/vercel-react-best-practices
 ---
 
 > Regras gerais de front-end — valem pra **qualquer** stack da área (lovable, ssr, …).

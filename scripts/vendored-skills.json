@@ -1,0 +1,8 @@
+[
+  { "repo": "vercel-labs/agent-skills", "path": "skills/react-best-practices", "dest": "skills/dev/front-end/general/vercel-react-best-practices" },
+  { "repo": "vercel-labs/agent-skills", "path": "skills/composition-patterns", "dest": "skills/dev/front-end/nextjs/vercel-composition-patterns" },
+  { "repo": "shadcn/ui", "path": "skills/shadcn", "dest": "skills/dev/front-end/general/shadcn" },
+  { "repo": "supabase/agent-skills", "path": "skills/supabase-postgres-best-practices", "dest": "skills/dev/front-end/tanstack-start/supabase-postgres-best-practices" },
+  { "repo": "mattpocock/skills", "path": "skills/engineering/domain-modeling", "dest": "skills/dev/back-end/general/domain-modeling" },
+  { "repo": "shadcn/improve", "path": "skills/improve", "dest": "skills/dev/general/improve" }
+]

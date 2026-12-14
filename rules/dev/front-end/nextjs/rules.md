@@ -3,7 +3,6 @@ title: Front-end SSR — regras de stack
 description: Específico de front-end com renderização no servidor (Next.js / TanStack). Aperta o baseline de front-end na fronteira server/client, dados e cache.
 applies-to: front-end/ssr
 extends: ./rules.md
-skills: vercel-labs/agent-skills/vercel-composition-patterns
 ---
 
 > Assume as regras gerais de front-end (`rules.md`). Aqui só o específico de **SSR (Next.js / TanStack)**.

@@ -3,7 +3,6 @@ title: React + Vite — regras de stack
 description: SPA React + Vite que consome a API própria do projeto (Django/FastAPI). Stack obrigatória, sessão e camada de dados, convenções e UI. Aperta o baseline de front-end.
 applies-to: front-end/vite
 extends: ../general/rules.md
-skills: shadcn/ui
 ---
 
 > Assume as regras gerais de front-end (`rules.md`). Aqui só o específico da **SPA React + Vite**. O front só

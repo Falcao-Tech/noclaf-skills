@@ -34,7 +34,7 @@ pro `~/.claude`; o `noclaf sync --agent <nome>` gera o settings deles. Índice: 
 Libs externas que alguns commands precisam — **não** sincronizadas. Índice: [dependencies](dependencies/README.md).
 
 - [ponytail](dependencies/ponytail.md) — engine de scaffolding usada por [init-sdd](skills/dev/general/init-sdd/SKILL.md).
-- [improve](dependencies/improve.md) — validação de spec usada por [init-sdd](skills/dev/general/init-sdd/SKILL.md).
+- [improve](skills/dev/general/improve/SKILL.md) — validação de spec usada por [init-sdd](skills/dev/general/init-sdd/SKILL.md) (copiada de shadcn/improve).
 - [gh](dependencies/gh.md) — CLI do GitHub, usada por [to-doc](skills/dev/general/to-doc/SKILL.md) (spec) + [to-tickets](skills/dev/general/to-tickets/SKILL.md) pra publicar issues.
 
 ## Boilerplates

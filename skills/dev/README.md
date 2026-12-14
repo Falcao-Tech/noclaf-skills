@@ -10,6 +10,7 @@ Pra escrever, revisar e projetar código. Agrupadas por **stack** — a pasta é
 - [drytify](general/drytify/SKILL.md) — acha e remove duplicação real de código (DRY com bom senso).
 - [get-prompt](general/get-prompt/SKILL.md) — pedido, tarefa do NOS ou issue → prompt pra IA que escreve o código (Lovable, Bolt, Codex…), com reuso, NÃO FAÇA, critérios e testes; depois revisa a entrega. Contrato do projeto no `AGENTS.md`/`CLAUDE.md`.
 - [grill-me](general/grill-me/SKILL.md) — te sabatina sobre um plano/design até resolver cada decisão.
+- [improve](general/improve/SKILL.md) — audita o código como consultor e gera planos para outro agente executar (copiada de shadcn/improve).
 - [handoff](general/handoff/SKILL.md) — compacta a conversa num doc de continuidade pra outro agente.
 - [init-sdd](general/init-sdd/SKILL.md) — monta a estrutura SDD (`docs/`, templates, `AGENTS.md`) no repo; ao analisar, semeia specs em `draft` e ADRs em `proposed`. Templates em [templates/](general/init-sdd/templates/).
 - [new-boilerplate](general/new-boilerplate/SKILL.md) — registra um repo como boilerplate do `init` (ponteiro `BOILERPLATE.md`) a partir do link.
@@ -34,10 +35,14 @@ Pra escrever, revisar e projetar código. Agrupadas por **stack** — a pasta é
 - [better-accessibility](front-end/general/better-accessibility/SKILL.md): Estados de foco, suporte a teclado, ARIA, formulários, leitores de tela, áreas de toque e movimento.
 - [better-layout](front-end/general/better-layout/SKILL.md): Estrutura de layout, agrupamento, alinhamento, ordem de leitura, divulgação progressiva e breakpoints adaptativos.
 - [better-writing](front-end/general/better-writing/SKILL.md): UX writing e textos de interface, de rótulos de botões a erros, configurações e estados vazios.
+- [vercel-react-best-practices](front-end/general/vercel-react-best-practices/SKILL.md) — performance de React e Next.js (copiada da Vercel).
+- [shadcn](front-end/general/shadcn/SKILL.md) — componentes e projetos shadcn/ui (copiada do shadcn/ui).
+- [vercel-composition-patterns](front-end/nextjs/vercel-composition-patterns/SKILL.md) — padrões de composição de componentes React (copiada da Vercel; stack nextjs).
+- [supabase-postgres-best-practices](front-end/tanstack-start/supabase-postgres-best-practices/SKILL.md) — Postgres e RLS no Supabase (copiada do Supabase; stack tanstack-start).
 
 ## back-end
 
-Vazio — skills de API, dados e infra entram aqui.
+- [domain-modeling](back-end/general/domain-modeling/SKILL.md) — modelagem de domínio (copiada de mattpocock/skills).
 
 ## mobile
 
