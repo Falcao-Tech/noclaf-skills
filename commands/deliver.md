@@ -1,6 +1,6 @@
 ---
 id: 6
-description: Commit → push → abre PR de uma branch de trabalho já revisada — normalmente após /implement, mas funciona em qualquer branch de feature (inclusive feita à mão), sem depender dele. Confirma o plano e roda o `noclaf deliver` (commits no padrão, push, PR com template, conferência da publicação, remoção do worktree), **liga o PR ao ticket do NOS** (`nos_attach_pr`, entra em review) e **fecha a issue do GitHub** entregue (validando que não está já completa) — o NOS só vai a `done` depois do veredito do review.
+description: Commit → push → abre PR de uma branch de trabalho já revisada — normalmente após /implement, mas funciona em qualquer branch de feature (inclusive feita à mão), sem depender dele. Confirma o plano e roda o `noclaf deliver` (commits no padrão, push, PR com template, conferência da publicação, remoção do worktree), **liga o PR ao ticket do NOS** (o próprio comando; `nos_attach_pr` só se ele não ligou) e **fecha a issue do GitHub** entregue (validando que não está já completa) — o NOS só vai a `done` depois do veredito do review.
 argument-hint: [branch-base]
 allowed-tools: Bash, Read, Write, Grep, Glob, Edit, Agent, Skill
 model: sonnet
@@ -93,9 +93,14 @@ permissão) → commits e push já foram; passe ao usuário o erro e o `gh pr cr
 
 Só com `published: true`:
 
-- **NOS:** com `task_id` vinculado (chave da branch / registro de tickets) → `nos_attach_pr(task_id,
-  pr.url)` na hora: grava o PR, `review_state=pending`, status `code_review`. Ela só vai a `done`
-  pelo veredito do review (`nos_set_review`), fora deste comando.
+- **NOS:** o `noclaf deliver` já liga o PR à tarefa da chave da branch (grava o PR,
+  `review_state=pending`, status `code_review`) e diz como foi em `nos`:
+  - `nos.ok: true` → ligado; **não** chame `nos_attach_pr` de novo.
+  - `nos.ok: false` (sem chave na branch, sem `noclaf.json`, sem acesso) ou saída sem `nos` (CLI
+    antigo) → com `task_id` vinculado (registro de tickets / chave), chame `nos_attach_pr(task_id,
+    pr.url)` na hora; sem tarefa, passe o `nos.warning` adiante no handoff.
+
+  A tarefa só vai a `done` pelo veredito do review (`nos_set_review`), fora deste comando.
 - **GitHub:** feche **todas** as issues entregues que ainda estiverem abertas (cheque o estado antes;
   nunca re-feche, nunca invente issue):
 
