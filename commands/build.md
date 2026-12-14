@@ -126,9 +126,9 @@ ponto — nunca reincorpore o output inteiro.
 demais da wave seguem até o fim normalmente. Um ticket escalado **nunca** é integrado (passo 7),
 então quem depende dele simplesmente não é liberado — o scheduler cuida disso sozinho.
 
-Os **hooks** já travam o mecânico (comentário em prosa > 3 linhas; formato de branch, commit e
-PR pelo `guard-git`) — não gaste iteração revisando isso; o reviewer cuida do subjetivo (rules,
-patterns, correção). Tamanho de arquivo/função é guia, não gate: nunca gaste uma iteração só nisso.
+Os **hooks** já travam o mecânico (bloco de comentário > 3 linhas e comentário em português;
+formato de branch, commit e PR pelo `guard-git`) — não gaste iteração revisando isso; o reviewer
+cuida do subjetivo (rules, patterns, correção e se cada comentário novo merece existir). Tamanho de arquivo/função é guia, não gate: nunca gaste uma iteração só nisso.
 
 **Monitoramento:** mantenha uma linha de estado por ticket — `rodando` / `aprovado` /
 `changes (n/6)` / `escalado` / `PR aberto` / `entregue` — e atualize a cada transição. É o que

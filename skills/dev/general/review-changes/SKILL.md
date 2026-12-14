@@ -61,6 +61,7 @@ Convenção do projeto: **código se escreve em inglês** — nomes de variávei
 
 ## Regras
 - **Só qualidade** — não reporte bugs de correção/segurança aqui; se achar um de verdade, mencione em uma linha e aponte pro `/code-review`, não corrija.
-- **Combine com o código ao redor** — as convenções dele ganham de ideais genéricos.
+- **Combine com o código ao redor** — as convenções dele ganham de ideais genéricos. **Exceto
+  comentários:** comentário ruim ou em português no arquivo não é precedente; o critério 1 vale sempre.
 - **Consultivo** — proponha; aplique só o aprovado; nunca bloqueie a entrega.
 - Fique dentro do diff — não faça gold-plating nem alargue o escopo.
