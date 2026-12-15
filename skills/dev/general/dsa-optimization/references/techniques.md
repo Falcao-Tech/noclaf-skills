@@ -146,9 +146,9 @@ def first_true(lo, hi, pred):
 ## Ordenação e seleção (CLRS cap. 7–9)
 
 - Ordenação por comparação tem limite inferior **Ω(n log n)** (CLRS 8.1). Para passar disso, é preciso explorar a estrutura das chaves: **counting sort** O(n + k) para chaves inteiras pequenas, **radix sort** O(d·(n + b)), **bucket sort** para distribuição uniforme.
-- **Quicksort** tem pior caso O(n²) com pivô fixo e entrada ordenada ou adversarial. Use pivô aleatório (CLRS 7.3) e particionamento de 3 vias quando há muitas duplicatas. Na prática, use o sort da biblioteca (introsort, Timsort, pdqsort).
+- **Quicksort** tem pior caso O(n²) com pivô fixo e entrada ordenada ou adversarial. Use pivô aleatório (CLRS 7.3) e particionamento de 3 vias quando há muitas duplicatas. Na prática, use o sort da biblioteca (introsort, pdqsort, Powersort, driftsort).
 - **Seleção do k-ésimo** em O(n) esperado com quickselect (CLRS 9.2), ou O(n) de pior caso com mediana das medianas (CLRS 9.3). `std::nth_element`; em Python, `heapq.nsmallest(k, a)` é O(n log k).
-- **Estabilidade:** Timsort (Python, objetos em Java) e `std::stable_sort` são estáveis; `std::sort` e `Arrays.sort(int[])` não são. Ordenar por múltiplas chaves com ordenações estáveis sucessivas exige ir da chave **menos** para a **mais** significativa.
+- **Estabilidade:** o sort do Python (Timsort com merge Powersort desde o 3.11), o Timsort de objetos em Java, o `sort` do Rust e `std::stable_sort` são estáveis; `std::sort`, `Arrays.sort(int[])` e `sort_unstable` (Rust) não são. Os sorts adaptativos aproveitam trechos já ordenados: dados quase ordenados custam perto de O(n). Ordenar por múltiplas chaves com ordenações estáveis sucessivas exige ir da chave **menos** para a **mais** significativa.
 - **Ordenar uma vez, consultar muitas:** sort O(n log n) + Q buscas binárias O(Q log n) costuma ganhar de Q varreduras O(Q·n).
 - **Bugs:** comparator que não é ordem fraca estrita (`<=`) gera UB ou crash em `std::sort`; comparator `a − b` estoura (use `Integer.compare`); ordenar strings numéricas lexicograficamente (`"10" < "9"`), incluindo o `sort()` padrão do JS.
 

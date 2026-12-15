@@ -1,7 +1,7 @@
 ---
 id: 43
 name: dsa-optimization
-description: "Otimiza estruturas de dados e algoritmos: diagnostica a complexidade, escolhe a estrutura certa por operação (array, deque, hash, heap, árvores balanceadas, B-tree, trie, segment tree, Fenwick, DSU, grafos) e técnicas (prefix sum, two pointers, sliding window, monotonic stack, busca binária, DP, sweep line), combina estruturas em híbridos quando cada operação tem uma vencedora diferente, e decide entre escalar a infraestrutura ou trocar o algoritmo, evitando os bugs clássicos e validando com stress test e benchmark. Use quando código ou sistema estiver lento, der TLE/timeout ou tiver loop quadrático; quando alguém propuser sharding, cache ou mais servidores por desempenho; ao implementar ranking/leaderboard, rate limiter, autocomplete, agendamento ou fila de prioridade; ao escolher, implementar ou revisar estrutura de dados ou algoritmo de grafo; ou em programação competitiva e entrevistas."
+description: "Otimiza estruturas de dados e algoritmos: diagnostica a complexidade, escolhe a estrutura certa por operação (array, deque, hash, heap, árvores balanceadas, B-tree, trie, segment tree, Fenwick, DSU, grafos) e técnicas (prefix sum, two pointers, sliding window, monotonic stack, busca binária, DP, sweep line), combina estruturas em híbridos quando cada operação tem uma vencedora diferente, decide entre escalar a infraestrutura ou trocar o algoritmo e diz se um algoritmo recente já vale a pena, evitando os bugs clássicos e validando com stress test e benchmark. Use quando código ou sistema estiver lento, der TLE/timeout ou tiver loop quadrático; quando alguém propuser sharding, cache ou mais servidores por desempenho; ao implementar ranking/leaderboard, rate limiter, autocomplete, cache, busca vetorial, agendamento ou fila de prioridade; ao escolher, implementar ou revisar estrutura de dados ou algoritmo de grafo; ou em programação competitiva e entrevistas."
 effort: high
 user-invocable: true
 ---
@@ -21,6 +21,7 @@ Objetivo: chegar à **complexidade certa** com a **estrutura certa**, e implemen
    - **Vencedoras diferentes por operação** (ex.: dict cria e escreve mais rápido, Fenwick consulta mais rápido): avalie um **híbrido**, em que cada operação vai para a estrutura mais barata para ela e a sincronização é paga no momento mais barato. Opções: construção adiada com ski rental, decisão por fase, buffer de escrita com flush escolhendo entre incremental e rebuild, ou duas representações sincronizadas.
    - O híbrido só vale se o custo de sincronizar for menor que o ganho. Ele costuma ganhar quando a fase muda (carga → leitura, lote → leitura) e perder em regime estável. Meça os dois cenários. Detalhes, padrões e caso medido em `references/systems.md` (seções leitura × escrita e estrutura por operação).
 5. **Preferir a biblioteca padrão** (TreeMap, `std::map`, `heapq`, `sortedcontainers`, `ArrayDeque`...). Implemente à mão só quando ela não existe na linguagem, quando precisa de uma operação extra (rank, augmentação, lazy) ou quando o usuário pede.
+   - **Algoritmo recente?** Se a escolha clássica já está certa e falta constante ou memória, ou se alguém citar um resultado novo, leia `references/modern.md`: ele separa o que adotar, o que medir antes e o que ainda é só teoria.
 6. **Escrever as invariantes** antes do código, como comentário curto: o que `lo`/`hi` significam, o que cada nó guarda, o que está na pilha.
 7. **Verificar a correção.** Faça stress test contra força bruta com entradas aleatórias pequenas (`scripts/stress_test.py`), mais os casos de borda da checklist. Para estruturas com estado, gere **sequências de operações** (veja "Como usar o stress test"). Para árvores balanceadas, rode um verificador de invariantes depois de cada operação nos testes.
 8. **Medir o ganho.** Rode `scripts/bench_scaling.py` com as duas versões em n, 2n, 4n…: ele estima o expoente k (t ≈ c·nᵏ) e a razão entre as versões no maior n. Confirma o big-O na prática em vez de só afirmá-lo.
@@ -61,7 +62,8 @@ Referência: cerca de 10⁸ operações simples/s em C++/Rust/Go/Java e cerca de
 | query de intervalo com op associativa + updates em range | segment tree (+ lazy)                    | O(log n)                 |
 | min/max/gcd de intervalo, array estático              | sparse table                                | O(1) query               |
 | componentes conexos dinâmicos (só uniões)             | DSU / union-find                            | ≈O(α(n))                 |
-| LRU cache                                             | hash map + lista duplamente ligada          | O(1)                     |
+| cache com limite de tamanho                           | LRU (hash map + lista dupla); SIEVE, S3-FIFO ou W-TinyLFU para acertar mais (`modern.md`) | O(1) |
+| vetores mais próximos (embeddings)                    | varredura exata; HNSW quando n é grande (`modern.md`) | O(n·d) / aproximado |
 | máx/mín de janela deslizante                          | monotonic deque                             | O(1) amortizado          |
 | próximo maior/menor elemento                          | monotonic stack                             | O(1) amortizado          |
 
@@ -123,6 +125,7 @@ Referência: cerca de 10⁸ operações simples/s em C++/Rust/Go/Java e cerca de
 - `references/graphs.md`: representações, variantes (direcionado, não-direcionado, ponderado, multigrafo, DAG, implícito/grid), BFS/0-1 BFS/DFS, ciclos, toposort, Dijkstra, Bellman-Ford, Floyd, MST, SCC, pontes/articulações, bipartição, fluxo.
 - `references/techniques.md`: prefix sums (1D/2D/XOR/hash), difference array, two pointers, sliding window, busca binária, sweep line, coordinate compression, DP e otimizações de DP, rolling hash, sqrt/Mo's, bits, otimização de constante (cache, alocação, I/O).
 - `references/systems.md`: escalar × otimizar. Diagnóstico antes de propor infraestrutura, tabela "problema de sistema → estrutura" (leaderboard, rate limiter, autocomplete, agendamento, dedup, janelas de tempo, proximidade, percentis…), custo ponderado por leitura × escrita, quando a arquitetura é a resposta certa (e particionar mantendo a estrutura certa em cada shard), memória por estrutura em Python e um caso medido.
+- `references/modern.md`: estado da arte com data de revisão e fontes (arXiv e conferências). Cache além da LRU (SIEVE), filtros e sketches novos, busca vetorial, layout Eytzinger, hash perfeito, e os resultados que ainda são só teoria (SSSP abaixo de Dijkstra, fluxo quase linear). Inclui como refazer a busca.
 - `references/language-pitfalls.md`: armadilhas por linguagem (Python, Django/ORM, JS/TS, Java, C++, Go, Rust, C#).
 - `scripts/stress_test.py`: compara a solução rápida com a força bruta em entradas aleatórias, imprime o primeiro contraexemplo com a seed para reproduzir e sai com código 1.
 - `scripts/bench_scaling.py`: mede uma ou mais implementações em tamanhos crescentes, estima o expoente da complexidade e compara as versões.
@@ -176,6 +179,7 @@ python scripts/bench_scaling.py --impl sol.py:fast --impl sol.py:brute --gen sol
 - O(1) amortizado não é O(1) no pior caso. Se latência importa (tempo real), considere o pico do rehash ou do resize.
 - Complexidade média não é pior caso. Hash e quicksort podem degradar com entrada adversária.
 - Não implemente red-black ou B-tree à mão se a linguagem tem uma pronta. Se precisar de árvore balanceada própria (augmentação), prefira treap ou AVL, que são mais simples de acertar.
+- Novo não é mais rápido. Só troque o clássico por um algoritmo recente com medição no seu n e biblioteca mantida; complexidade melhor no artigo pode esconder uma constante que nunca se paga.
 - Toda otimização precisa manter um teste de equivalência contra a versão simples.
 - Escolha a estrutura por operação, não por problema. Se a simples ganha na criação e na escrita e a indexada ganha na consulta, considere usar as duas. Mas some o custo de sincronizar e compare o tempo total. O trabalho adiado muda de lugar (normalmente para a primeira leitura e para o p99), não desaparece.
 - Escalar divide o trabalho por P; a estrutura certa elimina trabalho. Proponha arquitetura quando o custo por requisição já é O(1)/O(log n), quando os dados não cabem numa máquina ou quando o motivo é disponibilidade. Mesmo assim, use a estrutura certa dentro de cada partição.

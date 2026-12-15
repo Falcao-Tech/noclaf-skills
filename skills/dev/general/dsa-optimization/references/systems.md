@@ -20,7 +20,8 @@ Quando um serviço "não aguenta a carga", a reação comum é arquitetural: mai
    - N+1 queries;
    - `ORDER BY ... OFFSET` profundo (use paginação por cursor/keyset);
    - `COUNT(*)` em tabela enorme a cada requisição (mantenha um contador);
-   - `LIKE '%x%'` (use índice de texto ou trigram).
+   - `LIKE '%x%'` (use índice de texto ou trigram);
+   - índice `(a, b)` com filtro só em `b`: até o Postgres 17, costuma não ajudar. O 18 tem *skip scan*, que funciona bem quando `a` tem poucos valores distintos. Confira com `EXPLAIN ANALYZE` antes de criar outro índice.
 
 Cache e réplicas **escondem** um custo O(n), não o removem:
 - Um cache recomputado a cada T segundos custa n/T por segundo e entrega respostas defasadas.
@@ -35,10 +36,10 @@ Cache e réplicas **escondem** um custo O(n), não o removem:
 | contagem de eventos nos últimos X minutos                  | `COUNT WHERE ts > now - X`                 | buffer circular de buckets por segundo/minuto + soma corrente          | O(1)             |
 | autocomplete                                               | `LIKE 'pre%'` + ordenar                    | trie com top-k cacheado em cada nó (atualizado na escrita)             | O(\|prefixo\| + k) |
 | agendamento, timeouts, jobs atrasados                      | varrer todos os jobs a cada tick           | min-heap por horário (lazy deletion para cancelar), ou timing wheel    | O(log n) / O(1)  |
-| "já processei esse item?" (dedup em stream)                | busca na lista de processados              | hash set com expiração; Bloom filter se a memória é o limite (aceita falso positivo) | O(1) |
-| contar distintos em volume enorme                          | `set` com tudo                             | HyperLogLog (erro ~1–2% com poucos KB)                                 | O(1)             |
+| "já processei esse item?" (dedup em stream)                | busca na lista de processados              | hash set com expiração; Bloom filter se a memória é o limite (aceita falso positivo); binary fuse filter se o conjunto é estático (`modern.md`) | O(1) |
+| contar distintos em volume enorme                          | `set` com tudo                             | HyperLogLog (erro ~1–2% com poucos KB); UltraLogLog/ExaLogLog para gastar menos espaço (`modern.md`) | O(1)             |
 | trending / heavy hitters                                   | contador de tudo + sort                    | contador + heap de tamanho k; count-min sketch se as chaves não cabem  | O(log k)         |
-| mediana / percentil de latência ao vivo                    | ordenar a lista a cada consulta            | dois heaps (mediana); histograma de buckets fixos ou t-digest (percentis) | O(log n) / O(1) |
+| mediana / percentil de latência ao vivo                    | ordenar a lista a cada consulta            | dois heaps (mediana); histograma de buckets fixos, DDSketch (erro relativo garantido, merge entre máquinas) ou t-digest (percentis) | O(log n) / O(1) |
 | busca por proximidade (lojas perto, motoristas)            | distância para todos                       | grid/geohash (buckets por célula), KD-tree, R-tree / índice geoespacial do banco | ~O(log n + k) |
 | reservas e conflito de horários                            | comparar com todas as reservas             | árvore ordenada por início (vizinhos predecessor e sucessor) ou interval tree | O(log n)     |
 | soma/contagem por intervalo de datas, sem updates          | `SUM WHERE data BETWEEN`                   | prefix sums por dia (ou tabela de agregados)                           | O(1)             |
@@ -46,7 +47,8 @@ Cache e réplicas **escondem** um custo O(n), não o removem:
 | permissões herdadas / hierarquia ("é descendente de?")     | subir pelos pais a cada checagem           | Euler tour (tin/tout) para checar em O(1); closure table no banco      | O(1)             |
 | merge de feeds / k listas ordenadas                        | concatenar e ordenar                       | heap com a cabeça de cada lista                                        | O(log k) por item |
 | conectividade ("estão no mesmo grupo?")                    | BFS a cada consulta                        | DSU (se só há uniões)                                                  | ≈O(1)            |
-| cache com limite de tamanho                                | lista + remove do meio                     | LRU: hash map + lista duplamente ligada (`linear.md`)                  | O(1)             |
+| cache com limite de tamanho                                | lista + remove do meio                     | LRU: hash map + lista duplamente ligada (`linear.md`); SIEVE, S3-FIFO ou W-TinyLFU acertam mais em muitas cargas (`modern.md`) | O(1) |
+| busca semântica / itens parecidos (embeddings)             | distância para todos os vetores            | varredura exata após filtro seletivo; HNSW quando ainda sobra muito (aproximado: meça o recall, `modern.md`) | O(n·d) / aproximado |
 | fila de prioridade de trabalho com reprioridade            | ordenar a fila a cada mudança              | heap + lazy deletion (versão por item)                                 | O(log n)         |
 
 ## Perfil de operações (leitura × escrita)

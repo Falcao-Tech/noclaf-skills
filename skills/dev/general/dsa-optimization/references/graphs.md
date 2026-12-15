@@ -202,6 +202,8 @@ def topo_kahn(n, adj):
 
 **Fundamentos (CLRS 24):** caminhos mínimos têm subestrutura ótima, e todos os algoritmos são sequências de **relaxamento**: `if d[u] + w < d[v]: d[v] = d[u] + w; pai[v] = u`. Se existe um ciclo negativo alcançável a partir de s, a distância é −∞ para os vértices alcançáveis por ele, e "caminho mínimo" deixa de estar definido.
 
+**"Dijkstra foi superado"?** Só na teoria. O algoritmo de 2025 abaixo de O(m + n log n) ficou 3 a 4× mais lento na medição publicada (arXiv:2511.03007), e para os sucessores de 2026 não achamos medição favorável. Para muitas consultas na mesma malha viária, o ganho real vem de pré-processar (contraction hierarchies). Detalhes em `modern.md`.
+
 ### Dijkstra (lazy deletion)
 
 ```python
@@ -353,7 +355,7 @@ BFS/DFS colorindo com 2 cores; um conflito (vizinho com a mesma cor) indica cicl
 
 ## Fluxo máximo e matching (CLRS 26)
 
-- Ford-Fulkerson com DFS: O(E·|f*|), que só é aceitável com capacidades pequenas. **Edmonds-Karp** (BFS): O(V·E²). **Dinic:** O(V²·E) e O(E√V) em redes de capacidade unitária (matching bipartido). É o padrão prático.
+- Ford-Fulkerson com DFS: O(E·|f*|), que só é aceitável com capacidades pequenas. **Edmonds-Karp** (BFS): O(V·E²). **Dinic:** O(V²·E) e O(E√V) em redes de capacidade unitária (matching bipartido). É o padrão prático. Os algoritmos quase lineares (m^(1+o(1)), 2022 em diante) ainda não substituem Dinic ou push-relabel (`modern.md`).
 - **Residual:** toda aresta tem uma reversa com capacidade 0. Guarde em pares (`e` e `e ^ 1`) para achar a reversa em O(1).
 - **Bugs:** esquecer a aresta reversa (o algoritmo não consegue "desfazer" fluxo e dá resultado errado); aresta não-direcionada modelada como duas arestas sem reversas próprias (dá para usar um par com capacidade c nos dois sentidos); no Dinic, esquecer o ponteiro `it[u]` por fase, o que deixa o algoritmo exponencial na prática; INF de capacidade estourando ao somar.
 - Teorema max-flow min-cut: depois do fluxo máximo, os vértices alcançáveis no residual a partir de s formam o lado S do corte mínimo.

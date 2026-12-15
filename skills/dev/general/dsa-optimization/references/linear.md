@@ -76,6 +76,8 @@ class DList:
 
 **LRU cache = hash map (chave → nó) + DList.** No `get`, faça unlink e push_front. No `put`, se estourou a capacidade, `pop_back` e apague a chave do map. Bug comum: esquecer de apagar do map a chave do nó despejado (por isso o nó guarda `key`).
 
+**Antes de escrever uma LRU:** SIEVE é mais simples (o hit só liga um bit, sem mover o nó) e costuma acertar mais em cargas web. Código, medições e limites em `modern.md`.
+
 **Bugs clássicos:**
 - Perder a referência do resto da lista ao religar (sobrescrever `p.next` antes de salvá-lo).
 - Lista duplamente ligada: são **4 ponteiros** a atualizar em inserção/remoção; esquecer um corrompe a travessia reversa.
@@ -238,7 +240,7 @@ Variante "janela variável": também serve em DP do tipo `dp[i] = max(dp[j]) + c
 
 **Desenho interno:**
 - **Encadeamento (chaining):** buckets com listas. Simples; degrada suavemente.
-- **Endereçamento aberto** (linear/quadratic probing, Robin Hood, Swiss table): melhor cache. **Remoção exige tombstone**: marcar a posição como "apagada" em vez de vazia, senão buscas que passavam por ela param antes da hora e não acham chaves existentes. Tombstones acumulados degradam a tabela, então é preciso rehash periódico.
+- **Endereçamento aberto** (linear/quadratic probing, Robin Hood, Swiss table): melhor cache. A Swiss table, que compara vários bytes de metadados por vez com SIMD, é o padrão em Rust (`hashbrown`), em Go (1.24+) e no Abseil. **Remoção exige cuidado:** use *backward shift* (só em sondagem linear e Robin Hood) ou tombstone, isto é, marcar a posição como "apagada" em vez de vazia, senão buscas que passavam por ela param antes da hora e não acham chaves existentes. Tombstones acumulados degradam a tabela, então é preciso rehash periódico.
 - **Load factor:** chaining ~0.75–1.0; open addressing ≤ ~0.5–0.875. Ao crescer, faça rehash de tudo (O(n) pontual; O(1) amortizado).
 - Tamanho potência de 2 com `hash & (cap - 1)` exige hash bem misturado nos bits baixos (aplique um mixer, ex. splitmix64/fmix64).
 

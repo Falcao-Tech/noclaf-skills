@@ -13,7 +13,7 @@ Cada linguagem tem estruturas que parecem O(1) e não são, e defaults que mudam
 | `s += c` em laço                           | `"".join(partes)`                                                        |
 | slicing `a[1:]` copia (O(k))               | passar índices; `memoryview` para bytes                                  |
 | recursão: limite ~1000; `setrecursionlimit` alto dá segfault | pilha explícita; ou `threading.stack_size(2**27)` + rodar numa `Thread` |
-| `heapq` é **min**-heap                     | max-heap: negar a chave (`-x`)                                           |
+| `heapq` é **min**-heap                     | Python 3.14+: `heapq.heapify_max`, `heappush_max`, `heappop_max`; antes, negar a chave (`-x`) |
 | `heapq` com tuplas: empate compara o payload | `(prio, contador, item)` com `itertools.count()`                        |
 | sem TreeMap/SortedSet na stdlib            | `sortedcontainers.SortedList` (se puder instalar) ou `bisect` em lista (insert O(n)) |
 | `bisect.insort` é O(n) (desloca a lista)   | ok para n ≤ ~10⁵ com poucas inserções; senão SortedList, BIT ou heap     |
@@ -103,6 +103,7 @@ Caso medido (Django + DRF, 200 mil pedidos): repositórios + cache + 4 threads: 
 | recursão profunda (~8 MB de pilha)                            | iterativo, ou aumentar a pilha (`ulimit -s`)                  |
 | `std::list` quase nunca vale                                  | `vector`/`deque`                                              |
 | `std::deque`: `push_front`/`push_back` invalidam **iteradores** (as referências continuam válidas) | —                          |
+| `std::map` com muita leitura e pouca escrita (um nó por elemento, cache ruim) | `std::flat_map` (C++23, GCC 15+) ou vetor ordenado; inserir no meio é O(n) e invalida iteradores |
 | ordered set com rank                                          | `__gnu_pbds::tree<..., tree_order_statistics_node_update>`    |
 | variável local não inicializada                               | sempre inicializar; compilar com `-Wall -Wextra -fsanitize=address,undefined` nos testes |
 
@@ -128,7 +129,8 @@ Caso medido (Django + DRF, 200 mil pedidos): repositórios + cache + 4 threads: 
 | `f64` não implementa `Ord` (não entra em heap, sort ou BTreeMap) | `total_cmp`, `ordered_float`, ou inteiros escalados      |
 | overflow: panic em debug, wrap em release                       | `checked_*`, `wrapping_*`, `saturating_*` explícitos      |
 | `usize` − maior → underflow                                     | `checked_sub` / converter para `i64`                      |
-| `HashMap` usa SipHash (seguro, porém mais lento)                | `FxHashMap`/`ahash` quando não há risco de DoS            |
+| `HashMap` usa SipHash (seguro, porém mais lento)                | `hashbrown` (usa `foldhash` por padrão), `FxHashMap` ou `ahash` quando não há risco de DoS |
+| `sort`/`sort_unstable` podem dar **panic** com `Ord` inconsistente desde o 1.81 | corrigir o comparator (ordem total); não capturar o panic |
 | recursão profunda                                               | pilha explícita ou thread com `stack_size`                |
 | `VecDeque`, `BTreeMap` (`range`), `BTreeSet`                    | equivalentes de deque e ordered map/set                   |
 | clonar `Vec` em laço                                            | emprestar `&[T]`                                          |

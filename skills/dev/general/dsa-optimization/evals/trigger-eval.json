@@ -9,6 +9,8 @@
   {"query": "qual estrutura de dados usar num sistema de reserva de salas pra checar conflito de horário rápido? cada sala tem milhares de reservas e a checagem hoje compara com todas", "should_trigger": true},
   {"query": "my dijkstra in java returns wrong distances when there are parallel edges and on one test it seems to never finish. using PriorityQueue<int[]> and a visited array, can you find the bug?", "should_trigger": true},
   {"query": "a gente recalcula o score dos 1M jogadores toda madrugada e depois o app só consulta posição o dia inteiro. com dict a escrita é rápida mas a consulta é lenta, com fenwick a consulta voa mas recalcular tudo fica lento. como combinar as duas coisas?", "should_trigger": true},
+  {"query": "li que saiu um algoritmo de caminho mínimo mais rápido que dijkstra em 2025. vale trocar no nosso serviço de rotas? são uns 2M de vértices e 6M de arestas, em C++", "should_trigger": true},
+  {"query": "nosso cache em memória é uma LRU e o hit rate travou em 70%. tem política de eviction melhor hoje em dia? é um serviço em python que guarda resposta de api", "should_trigger": true},
   {"query": "configura um redis cluster com 3 masters e 3 réplicas no docker-compose do ambiente de staging, com persistência AOF e senha via env", "should_trigger": false},
   {"query": "a query SELECT * FROM orders WHERE customer_id = $1 AND status = 'open' tá lenta no postgres, o EXPLAIN mostra seq scan. cria o índice certo e a migration do alembic", "should_trigger": false},
   {"query": "explica a diferença entre stack e heap de memória em C: onde ficam as variáveis locais, o que o malloc faz e por que dá stack overflow com array grande local", "should_trigger": false},

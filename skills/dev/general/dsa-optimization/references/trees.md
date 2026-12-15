@@ -257,6 +257,8 @@ class BTree:
 - O separador no pai pode ficar "velho" depois de remoções. Isso é aceitável se a invariante for "separador ≤ todas as chaves da direita", mas defina a regra e teste.
 - Em produção, há ainda concorrência (latch crabbing), páginas com tamanho variável e recuperação. Para persistência, use SQLite/LMDB/RocksDB em vez de escrever a sua.
 
+**Dados estáticos em memória:** array ordenado ganha da árvore. Se ele for muito maior que o cache e a busca binária for o gargalo, use o layout Eytzinger (`modern.md`).
+
 ---
 
 ## Heap (CLRS cap. 6)
@@ -307,7 +309,7 @@ Remover um elemento arbitrário pelo índice: troque com o último, faça pop, d
 
 **Bugs:** usar max-heap no lugar de min-heap (`heapq` é min; para max, negue a chave ou use um wrapper; `std::priority_queue` é **max** por padrão); empate em tupla cai na comparação do payload (Python: `TypeError` se o payload não é comparável; use `(prio, contador, item)`); esquecer de checar o filho direito no `sift_down`; modificar a prioridade de um objeto já dentro do heap sem reposicioná-lo.
 
-Fibonacci heap (CLRS cap. 19) tem decrease-key O(1) amortizado e melhora a teoria do Dijkstra para O(E + V log V), mas a constante é alta. Na prática, binary heap (ou d-ary/pairing heap) quase sempre vence.
+Fibonacci heap (CLRS cap. 19) tem decrease-key O(1) amortizado e melhora a teoria do Dijkstra para O(E + V log V), mas a constante é alta. Na prática, binary heap (ou d-ary/pairing heap) quase sempre vence. Com chaves inteiras e mínimo que nunca diminui (Dijkstra), radix heap e buckets são alternativas; veja `modern.md`.
 
 ---
 
@@ -622,7 +624,7 @@ class DSU:
 
 **Variantes:** DSU com peso ou potencial (guarda a diferença até o pai, ex. "x − y = w", e acumula no `find`); DSU bipartido (paridade até a raiz); DSU sobre índices `i → próximo livre` para "pintar intervalos" em quase O(n).
 
-**Limite:** o DSU só une. Para remover arestas, use processamento offline invertido (remoções viram uniões ao contrário) ou estruturas de conectividade dinâmica.
+**Limite:** o DSU só une. Para remover arestas, use processamento offline invertido (remoções viram uniões ao contrário) ou estruturas de conectividade dinâmica. Estas são difíceis de usar bem: um estudo experimental de 2025 (arXiv:2501.02278) achou fraquezas críticas em todas as que testou. Meça contra uma BFS simples antes.
 
 ---
 
